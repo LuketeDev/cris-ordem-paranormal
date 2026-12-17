@@ -1,26 +1,55 @@
 @import 'tailwindcss';
+@import './styles/tokens.css';
 
-/* Global styles */
-:root {
-  font-family: Inter, sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@theme inline {
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-primary: var(--color-primary);
+  --color-health: var(--color-health);
+  --color-sanity: var(--color-sanity);
+  --color-effort: var(--color-effort);
+
+  --font-sans: var(--font-family-base);
 }
 
 * {
   box-sizing: border-box;
 }
 
-html,
-body,
-#app {
+html {
   min-width: 320px;
   min-height: 100%;
-  margin: 0;
+  background: var(--color-background);
+  font-family: var(--font-family-base);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+#app {
   min-height: 100vh;
 }

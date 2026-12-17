@@ -3,11 +3,24 @@ import { createPinia } from 'pinia'
 
 import App from './App.vue'
 import router from './router'
+import { useAuthStore } from './modules/auth/stores/auth.store'
 import './assets/main.css'
 
-const app = createApp(App)
+async function bootstrap(): Promise<void> {
+  const app = createApp(App)
+  const pinia = createPinia()
 
-app.use(createPinia())
-app.use(router)
+  app.use(pinia)
 
-app.mount('#app')
+  const authStore = useAuthStore(pinia)
+
+  await authStore.initialize()
+
+  app.use(router)
+
+  await router.isReady()
+
+  app.mount('#app')
+}
+
+void bootstrap()

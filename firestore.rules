@@ -1,0 +1,303 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validResource(resource) {
+      return resource is map
+        && resource.keys().hasOnly(['current', 'maximum'])
+        && resource.current is int
+        && resource.maximum is int
+        && resource.current >= 0
+        && resource.maximum >= resource.current;
+    }
+
+    function validInitialResource(resource, maximum) {
+      let current = resource.current;
+      let storedMaximum = resource.maximum;
+      return resource is map
+        && resource.keys().hasOnly(['current', 'maximum'])
+        && current is int
+        && storedMaximum is int
+        && current == maximum
+        && storedMaximum == maximum;
+    }
+
+    function validResources(data, creation) {
+      let resources = data.resources;
+      let characterClass = data.characterClass;
+      let attributes = data.attributes;
+      return creation
+        ? (resources is map
+          && resources.keys().hasOnly(['hitPoints', 'effortPoints', 'sanity'])
+          && validInitialResource(resources.hitPoints, (characterClass == 'combatant' ? 20 : characterClass == 'specialist' ? 16 : 12) + attributes.vigor)
+          && validInitialResource(resources.effortPoints, (characterClass == 'combatant' ? 2 : characterClass == 'specialist' ? 3 : 4) + attributes.presence)
+          && validInitialResource(resources.sanity, characterClass == 'combatant' ? 12 : characterClass == 'specialist' ? 16 : 20))
+        : (resources is map
+          && resources.keys().hasOnly(['hitPoints', 'effortPoints', 'sanity'])
+          && validResource(resources.hitPoints)
+          && validResource(resources.effortPoints)
+          && validResource(resources.sanity));
+    }
+
+    function validAttributes(attributes) {
+      return attributes is map
+        && attributes.keys().hasOnly(['agility', 'strength', 'intellect', 'presence', 'vigor'])
+        && attributes.agility is int && attributes.agility >= 0 && attributes.agility <= 5
+        && attributes.strength is int && attributes.strength >= 0 && attributes.strength <= 5
+        && attributes.intellect is int && attributes.intellect >= 0 && attributes.intellect <= 5
+        && attributes.presence is int && attributes.presence >= 0 && attributes.presence <= 5
+        && attributes.vigor is int && attributes.vigor >= 0 && attributes.vigor <= 5;
+    }
+
+    function validSkills(skills) {
+      return skills is map
+        && skills.keys().hasOnly([
+          'acrobacia', 'adestramento', 'artes', 'atletismo', 'atualidades', 'ciencias',
+          'crime', 'diplomacia', 'enganacao', 'fortitude', 'furtividade', 'iniciativa',
+          'intimidacao', 'intuicao', 'investigacao', 'luta', 'medicina', 'ocultismo',
+          'percepcao', 'pilotagem', 'pontaria', 'profissao', 'reflexos', 'religiao',
+          'sobrevivencia', 'tatica', 'tecnologia', 'vontade'
+        ])
+        && skills.keys().size() == 28
+        && skills.values().hasOnly(['untrained', 'trained', 'veteran', 'expert']);
+    }
+
+    function creationSkillsAreValid(skills) {
+      return validSkills(skills)
+        && skills.values().hasOnly(['untrained']);
+    }
+
+    function validCombat(combat) {
+      return combat is map
+        && combat.keys().hasOnly(['defense', 'defenseBonus', 'resistances', 'proficiencies', 'protection', 'block', 'dodge', 'counterattack', 'defensePenalty'])
+        && combat.defense is int
+        && combat.defenseBonus is int
+        && combat.resistances is map
+        && combat.proficiencies is list
+        && combat.protection is int
+        && combat.block is int
+        && combat.dodge is int
+        && combat.counterattack is int
+        && (!('defensePenalty' in combat) || (combat.defensePenalty is int && combat.defensePenalty >= 0));
+    }
+
+    function validPermissions(permissions) {
+      return permissions is map
+        && permissions.keys().hasOnly(['private', 'canDMEdit', 'canAnyoneEdit'])
+        && permissions.private is bool
+        && permissions.canDMEdit is bool
+        && permissions.canAnyoneEdit is bool;
+    }
+
+    function validDescriptionSections(sections) {
+      return sections is map
+        && sections.keys().hasOnly(['notes', 'appearance', 'personality', 'history', 'objective'])
+        && sections.notes is string
+        && sections.appearance is string
+        && sections.personality is string
+        && sections.history is string
+        && sections.objective is string;
+    }
+
+    function validInventoryDetails(details) {
+      return details is map
+        && details.keys().hasOnly(['prestige', 'rank', 'creditLimit', 'itemLimits'])
+        && details.prestige is string
+        && details.rank in ['mundano', 'recruit', 'operator', 'special-operations-agent', 'operations-officer', 'elite-agent']
+        && details.creditLimit in ['low', 'medium', 'high', 'unlimited']
+        && details.itemLimits is map
+        && details.itemLimits.keys().hasOnly(['I', 'II', 'III', 'IV'])
+        && details.itemLimits.I is number
+        && details.itemLimits.II is number
+        && details.itemLimits.III is number
+        && details.itemLimits.IV is number;
+    }
+
+    function validCreationAttributes(attributes) {
+      let agility = attributes.agility;
+      let strength = attributes.strength;
+      let intellect = attributes.intellect;
+      let presence = attributes.presence;
+      let vigor = attributes.vigor;
+      return attributes is map
+        && attributes.keys().hasOnly(['agility', 'strength', 'intellect', 'presence', 'vigor'])
+        && agility is int && agility >= 0 && agility <= 3
+        && strength is int && strength >= 0 && strength <= 3
+        && intellect is int && intellect >= 0 && intellect <= 3
+        && presence is int && presence >= 0 && presence <= 3
+        && vigor is int && vigor >= 0 && vigor <= 3
+        && ((agility == 0 ? 1 : 0)
+          + (strength == 0 ? 1 : 0)
+          + (intellect == 0 ? 1 : 0)
+          + (presence == 0 ? 1 : 0)
+          + (vigor == 0 ? 1 : 0)) <= 1
+        && agility + strength + intellect + presence + vigor <= 9;
+    }
+
+    function validCreationCombat(combat) {
+      return combat is map
+        && combat.keys().hasOnly(['defense', 'defenseBonus', 'resistances', 'proficiencies', 'protection', 'block', 'dodge', 'counterattack', 'defensePenalty'])
+        && combat.defense == 0
+        && combat.defenseBonus == 0
+        && combat.resistances is map && combat.resistances.keys().size() == 0
+        && combat.proficiencies is list && combat.proficiencies.size() == 0
+        && combat.protection == 0
+        && combat.block == 0
+        && combat.dodge == 0
+        && combat.counterattack == 0
+        && combat.get('defensePenalty', 0) == 0;
+    }
+
+    function validCharacter(data, characterId, creation) {
+      return data.keys().hasOnly([
+          'id', 'name', 'playerName', 'createdAt', 'ownerId', 'portraitPath', 'portraitCleanupPath', 'origin', 'characterClass',
+          'nex', 'attributes', 'skills', 'resources', 'combat', 'abilities', 'rituals',
+          'inventory', 'attacks', 'inventoryDetails', 'ritualDifficultyModifier', 'description', 'descriptionSections', 'permissions', 'documentVersion'
+        ])
+        && data.id == characterId
+        && data.name is string && data.name.size() > 0
+        && data.playerName is string && data.playerName.size() > 0
+        && data.createdAt is string
+        && data.createdAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$')
+        && data.ownerId is string && data.ownerId.size() > 0
+        && (creation
+          ? (!('portraitPath' in data) && !('portraitCleanupPath' in data))
+          : ((!('portraitPath' in data) || data.portraitPath == null || validPortraitPath(data.portraitPath, data.ownerId, characterId))
+            && (!('portraitCleanupPath' in data) || data.portraitCleanupPath == null || validPortraitPath(data.portraitCleanupPath, data.ownerId, characterId))
+            && (!('portraitPath' in data) || !('portraitCleanupPath' in data) || data.portraitPath != data.portraitCleanupPath)))
+        && data.origin in [
+          'academico', 'agente-de-saude', 'amnesico', 'artista', 'atleta', 'chef',
+          'criminoso', 'cultista-arrependido', 'desgarrado', 'engenheiro', 'executivo',
+          'investigador', 'lutador', 'magnata', 'mercenario', 'militar', 'operario',
+          'policial', 'religioso', 'servidor-publico', 'teorico-da-conspiracao', 'ti',
+          'trabalhador-rural', 'trambiqueiro', 'universitario', 'vitima'
+        ]
+        && data.characterClass in ['combatant', 'specialist', 'occultist']
+        && (creation
+          ? data.nex == 5
+          : (data.nex is int && data.nex >= 5 && data.nex <= 99))
+        && (creation ? validCreationAttributes(data.attributes) : validAttributes(data.attributes))
+        && (creation ? creationSkillsAreValid(data.skills) : validSkills(data.skills))
+        && validResources(data, creation)
+        && (creation ? validCreationCombat(data.combat) : validCombat(data.combat))
+        // Rules can check list/map types and fixed positions, but cannot iterate
+        // arbitrary nested occurrences. Validate these payloads in a trusted server
+        // before adding cross-user reads or writes.
+        && (creation ? data.abilities == [] : data.abilities is list)
+        && (creation ? data.rituals == [] : data.rituals is list)
+        && (creation ? data.inventory == [] : data.inventory is list)
+        && (creation ? data.attacks == [] : data.attacks is list)
+        && data.description is string
+        && (creation
+          ? !('descriptionSections' in data)
+          : (!('descriptionSections' in data) || validDescriptionSections(data.descriptionSections)))
+        && (creation
+          ? !('inventoryDetails' in data)
+          : (!('inventoryDetails' in data) || validInventoryDetails(data.inventoryDetails)))
+        && (creation
+          ? !('ritualDifficultyModifier' in data)
+          : (!('ritualDifficultyModifier' in data) || data.ritualDifficultyModifier is int))
+        && (creation
+          ? data.permissions == {
+            'private': false,
+            'canDMEdit': true,
+            'canAnyoneEdit': false
+          }
+          : validPermissions(data.permissions))
+        && (creation
+          ? data.documentVersion == 1
+          : (data.documentVersion is int && data.documentVersion >= 1))
+        ;
+    }
+
+    function validPortraitPath(path, ownerId, characterId) {
+      let parts = path.split('/');
+      return path is string
+        && parts.size() == 4
+        && parts[0] == 'portraits'
+        && parts[1] == ownerId
+        && parts[2] == characterId
+        && parts[3].matches('^portrait-[A-Za-z0-9_-]+[.](webp|jpg)$');
+    }
+
+    function validEditableFields(oldData, newData) {
+      let changed = newData.diff(oldData).affectedKeys();
+      return changed.hasOnly([
+          'name', 'playerName', 'portraitPath', 'portraitCleanupPath', 'origin', 'characterClass', 'nex', 'attributes', 'skills', 'resources', 'combat',
+          'abilities', 'rituals', 'inventory', 'attacks', 'inventoryDetails',
+          'ritualDifficultyModifier', 'descriptionSections'
+        ])
+        ? (
+          (changed.hasAny(['name']) ? (newData.name is string && newData.name.size() > 0) : true)
+          && (changed.hasAny(['playerName']) ? (newData.playerName is string && newData.playerName.size() > 0) : true)
+          && (changed.hasAny(['portraitPath']) ? (newData.portraitPath == null || validPortraitPath(newData.portraitPath, newData.ownerId, newData.id)) : true)
+          && (changed.hasAny(['portraitCleanupPath']) ? (newData.portraitCleanupPath == null || validPortraitPath(newData.portraitCleanupPath, newData.ownerId, newData.id)) : true)
+          && (!('portraitPath' in newData) || !('portraitCleanupPath' in newData) || newData.portraitPath != newData.portraitCleanupPath)
+          && (changed.hasAny(['origin']) ? newData.origin in [
+            'academico', 'agente-de-saude', 'amnesico', 'artista', 'atleta', 'chef',
+            'criminoso', 'cultista-arrependido', 'desgarrado', 'engenheiro', 'executivo',
+            'investigador', 'lutador', 'magnata', 'mercenario', 'militar', 'operario',
+            'policial', 'religioso', 'servidor-publico', 'teorico-da-conspiracao', 'ti',
+            'trabalhador-rural', 'trambiqueiro', 'universitario', 'vitima'
+          ] : true)
+          && (changed.hasAny(['characterClass']) ? newData.characterClass in ['combatant', 'specialist', 'occultist'] : true)
+          && (changed.hasAny(['nex']) ? (newData.nex is int && newData.nex >= 5 && newData.nex <= 99) : true)
+          && (changed.hasAny(['attributes']) ? validAttributes(newData.attributes) : true)
+          && (changed.hasAny(['skills']) ? validSkills(newData.skills) : true)
+          && (changed.hasAny(['resources']) ? validResources(newData, false) : true)
+          && (changed.hasAny(['combat']) ? validCombat(newData.combat) : true)
+          && (changed.hasAny(['abilities']) ? newData.abilities is list : true)
+          && (changed.hasAny(['rituals']) ? newData.rituals is list : true)
+          && (changed.hasAny(['inventory']) ? newData.inventory is list : true)
+          && (changed.hasAny(['attacks']) ? newData.attacks is list : true)
+          && (changed.hasAny(['inventoryDetails']) ? validInventoryDetails(newData.inventoryDetails) : true)
+          && (changed.hasAny(['ritualDifficultyModifier']) ? newData.ritualDifficultyModifier is int : true)
+          && (changed.hasAny(['descriptionSections']) ? validDescriptionSections(newData.descriptionSections) : true)
+        )
+        : false;
+    }
+
+    function validCreateCharacter(data, characterId) {
+      // JSON imports may create a complete, domain-valid sheet with the normal
+      // owner permissions; the creation wizard still supplies its own defaults.
+      let initialPermissions = {
+        'private': false,
+        'canDMEdit': true,
+        'canAnyoneEdit': false
+      };
+      let duplicatePermissions = {
+        'private': true,
+        'canDMEdit': false,
+        'canAnyoneEdit': false
+      };
+      let isDuplicate = data.permissions == duplicatePermissions;
+      return (data.permissions == initialPermissions || isDuplicate)
+        && validCharacter(data, characterId, false);
+    }
+
+    match /characters/{characterId} {
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && validCreateCharacter(request.resource.data, characterId);
+
+      // Sharing/master permissions are not implemented yet; access remains owner-only.
+      // In particular, private:false is not treated as public access.
+      allow get, list: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow update: if signedIn() && (resource == null
+        ? false
+        : resource.data.ownerId == request.auth.uid
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.id == resource.data.id
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.permissions == resource.data.permissions
+          && validEditableFields(resource.data, request.resource.data));
+
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

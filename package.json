@@ -8,6 +8,8 @@
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "test:unit": "vitest",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-cris \"vitest run --config vitest.rules.config.ts\"",
+    "test:storage:rules": "firebase emulators:exec --only firestore,storage --project demo-cris \"vitest run --config vitest.storage-rules.config.ts\"",
     "test:e2e": "playwright test",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
@@ -17,7 +19,7 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
-    "@lucide/vue": "^1.93.0",
+    "@lucide/vue": "^1.94.0",
     "firebase": "^13.5.1",
     "pinia": "^4.1.0",
     "vue": "^3.5.47",
@@ -25,6 +27,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/node26": "^26.0.2",
@@ -40,6 +43,7 @@
     "eslint-plugin-oxlint": "~1.97.0",
     "eslint-plugin-playwright": "^2.12.2",
     "eslint-plugin-vue": "~10.13.0",
+    "firebase-tools": "^15.40.0",
     "jiti": "^2.7.0",
     "jsdom": "^31.0.1",
     "npm-run-all2": "^9.1.0",

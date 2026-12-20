@@ -1,0 +1,35 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsAgent(ownerId, agentId) {
+      return signedIn()
+        && request.auth.uid == ownerId
+        && firestore.exists(/databases/(default)/documents/characters/$(agentId))
+        && firestore.get(/databases/(default)/documents/characters/$(agentId)).data.ownerId == ownerId;
+    }
+
+    function validPortraitName(fileName) {
+      return fileName.matches('^portrait-[A-Za-z0-9_-]+[.](webp|jpg)$');
+    }
+
+    function validPortraitUpload(fileName) {
+      return request.resource.size <= 5 * 1024 * 1024
+        && ((fileName.matches('^portrait-[A-Za-z0-9_-]+[.]webp$')
+            && request.resource.contentType == 'image/webp')
+          || (fileName.matches('^portrait-[A-Za-z0-9_-]+[.]jpg$')
+            && request.resource.contentType == 'image/jpeg'));
+    }
+
+    match /portraits/{ownerId}/{agentId}/{fileName} {
+      allow read: if ownsAgent(ownerId, agentId) && validPortraitName(fileName);
+      allow create, update: if ownsAgent(ownerId, agentId)
+        && validPortraitUpload(fileName);
+      allow delete: if ownsAgent(ownerId, agentId) && validPortraitName(fileName);
+    }
+  }
+}

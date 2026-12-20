@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { onScopeDispose, ref } from 'vue'
 import type { User } from 'firebase/auth'
+import { createDiagnosticId, diagnosticNow, getSafeErrorDetails, logDiagnostic } from '@/shared/utils/diagnostics'
 
 import { authService } from '../services/auth.service'
 
@@ -37,6 +38,7 @@ export const useAuthStore = defineStore('auth', () => {
   const error = ref<string | null>(null)
 
   let initializationPromise: Promise<void> | null = null
+  let stopAuthListener: (() => void) | null = null
 
   function initialize(): Promise<void> {
     if (initialized.value) {
@@ -47,12 +49,38 @@ export const useAuthStore = defineStore('auth', () => {
       return initializationPromise
     }
 
-    initializationPromise = new Promise((resolve) => {
-      authService.onAuthStateChanged((currentUser) => {
-        user.value = currentUser
-        initialized.value = true
-        resolve()
-      })
+    const executionId = createDiagnosticId('auth-init')
+    const startedAt = diagnosticNow()
+    logDiagnostic('auth.initialize.start', executionId, { uidPresent: Boolean(user.value) })
+
+    initializationPromise = new Promise((resolve, reject) => {
+      const onError = (authError: Error) => {
+        error.value = getAuthErrorMessage(authError)
+        logDiagnostic('auth.initialize.error', executionId, {
+          uidPresent: Boolean(user.value),
+          durationMs: Math.round(diagnosticNow() - startedAt),
+          ...getSafeErrorDetails(authError),
+        }, 'error')
+        stopAuthListener?.()
+        stopAuthListener = null
+        reject(authError)
+      }
+
+      try {
+        stopAuthListener = authService.onAuthStateChanged((currentUser) => {
+          const wasInitialized = initialized.value
+          user.value = currentUser
+          initialized.value = true
+          logDiagnostic(wasInitialized ? 'auth.state.changed' : 'auth.state.resolved', executionId, {
+            uidPresent: currentUser !== null,
+            ...(!wasInitialized ? { durationMs: Math.round(diagnosticNow() - startedAt) } : {}),
+            outcome: currentUser ? 'signed-in' : 'signed-out',
+          })
+          resolve()
+        }, onError)
+      } catch (authError) {
+        onError(authError instanceof Error ? authError : new Error('Auth initialization failed'))
+      }
     })
 
     return initializationPromise
@@ -118,6 +146,11 @@ export const useAuthStore = defineStore('auth', () => {
   function clearError(): void {
     error.value = null
   }
+
+  onScopeDispose(() => {
+    stopAuthListener?.()
+    stopAuthListener = null
+  })
 
   return {
     user,

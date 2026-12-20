@@ -4,6 +4,7 @@ import BaseInput from '@/shared/components/ui/BaseInput.vue'
 
 const props = defineProps<{
   searchValue: string
+  importing?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -34,8 +35,8 @@ function handleSearch() {
       </form>
 
       <div class="flex items-center gap-2">
-        <BaseButton variant="secondary" size="md" @click="emit('import')">
-          Importar Agente
+        <BaseButton variant="secondary" size="md" :disabled="importing" @click="emit('import')">
+          {{ importing ? 'Importando…' : 'Importar Agente' }}
         </BaseButton>
 
         <BaseButton variant="primary" size="md" @click="emit('create')"> Novo Agente </BaseButton>

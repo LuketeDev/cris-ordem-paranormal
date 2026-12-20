@@ -2,6 +2,11 @@ import { initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 import { getStorage } from 'firebase/storage'
+import { createDiagnosticId, diagnosticNow, getSafeErrorDetails, logDiagnostic } from '@/shared/utils/diagnostics'
+
+const firebaseExecutionId = createDiagnosticId('firebase-init')
+const firebaseStartedAt = diagnosticNow()
+logDiagnostic('firebase.initialize.start', firebaseExecutionId, { uidPresent: false })
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -13,17 +18,47 @@ const firebaseConfig = {
 }
 
 const missingVariables = Object.entries(firebaseConfig)
-  .filter(([, value]) => !value)
+  .filter(([key, value]) => key !== 'storageBucket' && !value)
   .map(([key]) => key)
 
 if (missingVariables.length > 0) {
-  throw new Error(`Configurações ausentes do Firebase: ${missingVariables.join(', ')}`)
+  const error = new Error(`Configurações ausentes do Firebase: ${missingVariables.join(', ')}`)
+  logDiagnostic('firebase.initialize.catch', firebaseExecutionId, {
+    uidPresent: false,
+    durationMs: Math.round(diagnosticNow() - firebaseStartedAt),
+    missingVariableNames: missingVariables,
+    ...getSafeErrorDetails(error),
+  }, 'error')
+  throw error
 }
 
-const firebaseApp = initializeApp(firebaseConfig)
+let firebaseApp: ReturnType<typeof initializeApp>
+try {
+  firebaseApp = initializeApp(firebaseConfig)
+} catch (error) {
+  logDiagnostic('firebase.initialize.catch', firebaseExecutionId, {
+    uidPresent: false,
+    durationMs: Math.round(diagnosticNow() - firebaseStartedAt),
+    ...getSafeErrorDetails(error),
+  }, 'error')
+  throw error
+}
 
 export const auth = getAuth(firebaseApp)
 export const db = getFirestore(firebaseApp)
-export const storage = getStorage(firebaseApp)
+
+/** Initialize Firebase Storage only when a feature explicitly requests it. */
+export function getFirebaseStorage() {
+  if (!firebaseConfig.storageBucket) {
+    throw new Error('Firebase Storage não está configurado. Defina VITE_FIREBASE_STORAGE_BUCKET para ativá-lo.')
+  }
+  return getStorage(firebaseApp)
+}
+
+logDiagnostic('firebase.initialize.end', firebaseExecutionId, {
+  uidPresent: auth.currentUser !== null,
+  durationMs: Math.round(diagnosticNow() - firebaseStartedAt),
+  outcome: 'success',
+})
 
 export { firebaseApp }

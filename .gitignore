@@ -13,6 +13,7 @@ dist
 dist-ssr
 coverage
 *.local
+docs
 
 # Editor directories and files
 .vscode/*
@@ -40,3 +41,5 @@ __screenshots__/
 
 test-results/
 playwright-report/
+
+.env.local

@@ -30,7 +30,7 @@ export const authService = {
     await sendPasswordResetEmail(auth, email)
   },
 
-  onAuthStateChanged(callback: (user: User | null) => void): () => void {
-    return onAuthStateChanged(auth, callback)
+  onAuthStateChanged(callback: (user: User | null) => void, onError?: (error: Error) => void): () => void {
+    return onAuthStateChanged(auth, callback, onError)
   },
 }

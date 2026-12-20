@@ -17,6 +17,7 @@ const props = withDefaults(
     max?: number
     step?: number
     id?: string
+    autocomplete?: string
   }>(),
   {
     modelValue: '',
@@ -58,6 +59,7 @@ function handleInput(event: Event) {
     <input
       :id="inputId"
       :type="type"
+      :autocomplete="autocomplete"
       :value="modelValue"
       :placeholder="placeholder"
       :disabled="disabled"

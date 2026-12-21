@@ -1021,5 +1021,27 @@
     "availableIn": ["paranormal-power"],
     "recordType": "paranormal-power",
     "description": "A carnificina não pode parar, o Sangue precisa continuar fluindo. Na primeira vez que ficar machucado durante uma cena, você recebe cura acelerada 2. Esse efeito nunca cura você acima da metade dos PV máximos (ou seja, você nunca deixa de estar machucado) e termina no fim da cena ou caso você perca a condição machucado. Pré-requisito: Sangue 1.\n\nAfinidade: a cura acelerada aumenta para 5."
+  },
+  {
+    "id": "aprender-ritual",
+    "element": "general",
+    "catalogId": "aprender-ritual",
+    "sourceVersion": "1.3",
+    "name": "Aprender Ritual",
+    "category": "paranormal-power",
+    "availableIn": ["paranormal-power"],
+    "recordType": "paranormal-power",
+    "description": "Através de uma conexão com as memórias de ocultistas do passado e os segredos das entidades, você aprende e pode conjurar um ritual de 1º círculo à sua escolha. Além disso, você pode substituir um ritual que já conhece por outro. A partir de 45% de NEX, quando escolhe este poder, você aprende um ritual de até 2º círculo e, a partir de 75% de NEX, aprende um ritual de até 3º círculo. Você pode escolher esse poder quantas vezes quiser, mas está sujeito ao limite de rituais conhecidos. Este poder conta como um poder do elemento do ritual escolhido."
+  },
+  {
+    "id": "resistir-a-elemento",
+    "element": "general",
+    "catalogId": "resistir-a-elemento",
+    "sourceVersion": "1.3",
+    "name": "Resistir a <Elemento>",
+    "category": "paranormal-power",
+    "availableIn": ["paranormal-power"],
+    "recordType": "paranormal-power",
+    "description": "Escolha entre Conhecimento, Energia, Morte ou Sangue. Você recebe resistência 10 contra esse elemento. Este poder conta como um poder do elemento escolhido.\n\nAfinidade: aumenta a resistência para 20."
   }
 ]

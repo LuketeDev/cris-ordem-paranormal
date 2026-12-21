@@ -622,31 +622,49 @@ function isRollable(expression?: string) {
       <template v-else
         ><div class="mb-3 flex gap-2" role="tablist">
           <button
-            class="tab"
+            class="tab transition-colors"
             role="tab"
             :aria-selected="tab === 'catalog'"
+            :class="tab === 'catalog' ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'"
             @click="tab = 'catalog'"
           >
             Rituais</button
-          ><button class="tab" role="tab" :aria-selected="tab === 'mine'" @click="tab = 'mine'">
+          ><button class="tab transition-colors" role="tab" :aria-selected="tab === 'mine'" :class="tab === 'mine' ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'" @click="tab = 'mine'">
             Meus Rituais
           </button>
         </div>
 
-        <div class="mb-3 grid grid-cols-2 gap-2">
-          <label class="field-label"
-            >Elemento<select v-model="elementFilter" class="field">
-              <option value="all">Todos</option>
-
-              <option v-for="e in elements" :key="e.value" :value="e.value">{{ e.label }}</option>
-            </select></label
-          ><label class="field-label"
-            >Círculo<select v-model="circleFilter" class="field">
-              <option value="all">Todos</option>
-
-              <option v-for="c in circles" :key="c.value" :value="c.value">{{ c.label }}</option>
-            </select></label
-          >
+        <div class="mb-3 flex flex-col gap-3">
+          <div role="tablist" aria-label="Filtrar rituais por elemento" class="flex flex-wrap items-center gap-2">
+            <span class="field-label">Elemento</span>
+            <button
+              v-for="element in [{ value: 'all', label: 'Todos' }, ...elements]"
+              :key="element.value"
+              type="button"
+              role="tab"
+              :aria-selected="elementFilter === element.value"
+              class="tab transition-colors"
+              :class="elementFilter === element.value ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'"
+              @click="elementFilter = element.value"
+            >
+              {{ element.label }}
+            </button>
+          </div>
+          <div role="tablist" aria-label="Filtrar rituais por círculo" class="flex flex-wrap items-center gap-2">
+            <span class="field-label">Círculo</span>
+            <button
+              v-for="circle in [{ value: 'all', label: 'Todos' }, ...circles]"
+              :key="circle.value"
+              type="button"
+              role="tab"
+              :aria-selected="circleFilter === circle.value"
+              class="tab transition-colors"
+              :class="circleFilter === circle.value ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'"
+              @click="circleFilter = circle.value"
+            >
+              {{ circle.label }}
+            </button>
+          </div>
         </div>
 
         <div v-if="tab === 'catalog'" class="max-h-[52vh] space-y-2 overflow-y-auto">

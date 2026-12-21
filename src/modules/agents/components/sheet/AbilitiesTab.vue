@@ -54,9 +54,7 @@ const catalogEntries = computed(() => {
   return catalogCategory.value !== 'paranormal-power' || paranormalElement.value === 'all'
     ? entries
     : entries.filter((entry) =>
-        paranormalElement.value === 'general'
-          ? !entry.element
-          : entry.element === paranormalElement.value,
+        entry.element === paranormalElement.value,
       )
 })
 const personalEntries = computed(() =>
@@ -313,7 +311,8 @@ function addPersonalEntry(entry: AgentAbility) {
             type="button"
             role="tab"
             :aria-selected="catalogTab === 'catalog'"
-            class="tab"
+            class="tab transition-colors"
+            :class="catalogTab === 'catalog' ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'"
             @click="catalogTab = 'catalog'"
           >
             Habilidades</button
@@ -321,7 +320,8 @@ function addPersonalEntry(entry: AgentAbility) {
             type="button"
             role="tab"
             :aria-selected="catalogTab === 'mine'"
-            class="tab"
+            class="tab transition-colors"
+            :class="catalogTab === 'mine' ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'"
             @click="catalogTab = 'mine'"
           >
             Minhas Habilidades
@@ -339,7 +339,8 @@ function addPersonalEntry(entry: AgentAbility) {
               type="button"
               role="tab"
               :aria-selected="catalogCategory === category.value"
-              class="tab"
+              class="tab transition-colors"
+              :class="catalogCategory === category.value ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'"
               @click="catalogCategory = category.value"
             >
               {{ category.label }}
@@ -359,13 +360,17 @@ function addPersonalEntry(entry: AgentAbility) {
                 { id: 'energy', label: 'Energia' },
                 { id: 'death', label: 'Morte' },
                 { id: 'blood', label: 'Sangue' },
-                { id: 'fear', label: 'Medo' },
               ]"
               :key="element.id"
               type="button"
               role="tab"
               :aria-selected="paranormalElement === element.id"
-              class="tab"
+              class="tab transition-colors"
+              :class="
+                paranormalElement === element.id
+                  ? 'border-purple-500 bg-purple-900/40 text-white'
+                  : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'
+              "
               @click="paranormalElement = element.id as typeof paranormalElement"
             >
               {{ element.label }}

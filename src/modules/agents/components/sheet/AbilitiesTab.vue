@@ -68,19 +68,29 @@ const personalEntries = computed(() =>
     )
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
 )
-function getAbilityElement(ability: AgentAbility): keyof typeof paranormalElementStyles | undefined {
-  if (ability.element) return ability.element
+type ParanormalElement = keyof typeof paranormalElementStyles
 
+function getAbilityElement(
+  ability: AgentAbility | AbilityCatalogEntry,
+): ParanormalElement | undefined {
   if (ability.category !== 'paranormal-power') return undefined
+
+  const element = ability.element
+  if (element && element in paranormalElementStyles) {
+    return element as ParanormalElement
+  }
 
   const catalogEntry = searchAbilityCatalog('paranormal-power', '').find(
     (entry) =>
-      (ability.catalogId && entry.catalogId === ability.catalogId) ||
+      ('catalogId' in ability && entry.catalogId === ability.catalogId) ||
       entry.id === ability.id ||
       entry.name.localeCompare(ability.name, 'pt-BR') === 0,
   )
 
-  return catalogEntry?.element as keyof typeof paranormalElementStyles | undefined
+  const catalogElement = catalogEntry?.element
+  return catalogElement && catalogElement in paranormalElementStyles
+    ? (catalogElement as ParanormalElement)
+    : undefined
 }
 
 const paranormalElementStyles = {

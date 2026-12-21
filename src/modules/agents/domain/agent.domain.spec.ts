@@ -270,7 +270,7 @@ describe('createAgent', () => {
     first.abilities.push({ id: 'ability-1', name: 'Habilidade', category: 'origin', description: 'Descrição.' })
     first.rituals.push({
       id: 'ritual-1', name: 'Ritual', element: 'knowledge', circle: '1', execution: 'standard',
-      range: 'personal', area: '', target: '', duration: '', description: '', resistance: '',
+      range: 'personal', area: '', target: '', duration: '', resistance: '',
       dice: '', diceDisciple: '', diceTrue: '', description: 'Descrição.',
     })
     first.inventory.push({

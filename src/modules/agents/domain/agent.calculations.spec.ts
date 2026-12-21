@@ -31,6 +31,16 @@ describe('agent calculations', () => {
     })
   })
 
+  it('applies Calejado as an automatic PV bonus based on NEX', () => {
+    const abilities = [{ id: 'ability-1', name: 'Calejado', description: 'Efeito passivo.' }]
+    expect(getAutomaticAgentResources('combatant', INITIAL_ATTRIBUTES, 5, abilities).hitPoints.maximum)
+      .toBe(getAutomaticAgentResources('combatant', INITIAL_ATTRIBUTES, 5).hitPoints.maximum + 1)
+    expect(getAutomaticAgentResources('combatant', INITIAL_ATTRIBUTES, 50, abilities).hitPoints.maximum)
+      .toBe(getAutomaticAgentResources('combatant', INITIAL_ATTRIBUTES, 50).hitPoints.maximum + 10)
+    expect(getAutomaticAgentResources('combatant', INITIAL_ATTRIBUTES, 50, []).hitPoints.maximum)
+      .toBe(getAutomaticAgentResources('combatant', INITIAL_ATTRIBUTES, 50).hitPoints.maximum)
+  })
+
   it('recalculates automatic resource maxima while preserving manual deltas and current values', () => {
     const previousAutomatic = getAutomaticAgentResources('specialist', INITIAL_ATTRIBUTES)
     const nextAttributes = { ...INITIAL_ATTRIBUTES, vigor: 3, presence: 2 }

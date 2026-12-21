@@ -1,4 +1,6 @@
-/** Catálogo de itens. As entradas devem ser cadastradas manualmente. */
+import itemCatalogJson from './item-catalog.json'
+
+/** Catálogo de itens. Cadastros ficam em item-catalog.json. */
 export type CatalogSection = 'weapon' | 'ammunition' | 'protection' | 'accessory' | 'explosive' | 'operational' | 'paranormal' | 'modification' | 'cursed-modification' | 'cursed-special'
 export type CatalogElement = 'knowledge' | 'energy' | 'death' | 'blood' | 'fear' | 'varia'
 
@@ -16,34 +18,9 @@ export interface ItemCatalogEntry {
   pending: readonly string[]
 }
 
-/**
- * Uma entrada-modelo para orientar os cadastros. Para armas, mantenha as
- * propriedades mecânicas esperadas por InventoryTab ao criar novas entradas.
- */
-export const ITEM_CATALOG: readonly ItemCatalogEntry[] = Object.freeze([
-  {
-    id: 'item-exemplo',
-    name: 'Item de exemplo',
-    section: 'weapon',
-    subcategory: 'Exemplo · Corpo a corpo',
-    equipmentCategory: 'I',
-    spaces: 1,
-    summary: 'Substitua pela descrição do item.',
-    properties: {
-      weaponType: 'melee',
-      proficiencyGroup: 'simple',
-      proficiencySkill: 'luta',
-      attackTypes: ['melee'],
-      grip: 'one-handed',
-      agile: false,
-      damage: '1d6',
-      critical: '20/×2',
-      damageType: 'impact',
-      range: 'melee',
-    },
-    pending: [],
-  },
-])
+export const ITEM_CATALOG: readonly ItemCatalogEntry[] = Object.freeze(
+  itemCatalogJson as ItemCatalogEntry[],
+)
 
 export const ITEM_CATALOG_SECTIONS: readonly { id: CatalogSection; label: string }[] = Object.freeze([
   { id: 'weapon', label: 'Armas' },

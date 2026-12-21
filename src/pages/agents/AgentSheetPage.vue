@@ -154,8 +154,8 @@ function changeProgression(update: Partial<Pick<Agent, 'characterClass' | 'attri
   if (!draft.value) return
   const current = draft.value
   const next = { ...current, ...update }
-  const currentAutomatic = getAutomaticAgentResources(current.characterClass, current.attributes, current.nex)
-  const nextAutomatic = getAutomaticAgentResources(next.characterClass, next.attributes, next.nex)
+  const currentAutomatic = getAutomaticAgentResources(current.characterClass, current.attributes, current.nex, current.abilities)
+  const nextAutomatic = getAutomaticAgentResources(next.characterClass, next.attributes, next.nex, next.abilities)
   const resources = recalculateResourcesPreservingManualDeltas(
     current.resources,
     currentAutomatic,
@@ -187,7 +187,28 @@ function changeResources(resources: Agent['resources']): void {
 function changeCombat(combat: Agent['combat']): void { setDraft({ combat }) }
 function changeInventory(inventory: Agent['inventory']): void { setDraft({ inventory }) }
 function changeAttacks(attacks: Agent['attacks']): void { setDraft({ attacks }) }
-function changeAbilities(abilities: Agent['abilities']): void { setDraft({ abilities }) }
+function changeAbilities(abilities: Agent['abilities']): void {
+  if (!draft.value) return
+  const current = draft.value
+  const currentAutomatic = getAutomaticAgentResources(
+    current.characterClass,
+    current.attributes,
+    current.nex,
+    current.abilities,
+  )
+  const nextAutomatic = getAutomaticAgentResources(
+    current.characterClass,
+    current.attributes,
+    current.nex,
+    abilities,
+  )
+  const resources = recalculateResourcesPreservingManualDeltas(
+    current.resources,
+    currentAutomatic,
+    nextAutomatic,
+  )
+  setDraft({ abilities, resources })
+}
 function changeRituals(rituals: Agent['rituals']): void { setDraft({ rituals }) }
 function changeInventoryDetails(inventoryDetails: NonNullable<Agent['inventoryDetails']>): void { setDraft({ inventoryDetails }) }
 function changeRitualDifficultyModifier(ritualDifficultyModifier: number): void { setDraft({ ritualDifficultyModifier }) }

@@ -102,6 +102,6 @@ describe('abilities and rituals', () => {
     expect(getAutomaticRitualDifficulty(5, 3)).toBe(14)
     expect(getAutomaticRitualDifficulty(99, 5)).toBe(35)
     expect(getRitualDifficulty(99, 5, 2)).toBe(37)
-    expect(AgentRitualSchema.safeParse({ id: 'r', name: '', element: 'knowledge', circle: '1', execution: 'standard', range: 'personal', area: '', target: '', duration: '', effect: '', resistance: '', dice: '', diceDisciple: '', diceTrue: '', description: '' }).success).toBe(false)
+    expect(AgentRitualSchema.safeParse({ id: 'r', name: '', element: 'knowledge', circle: '1', execution: 'standard', range: 'personal', area: '', target: '', duration: '', description: '', resistance: '', dice: '', diceDisciple: '', diceTrue: '', description: '' }).success).toBe(false)
   })
 })

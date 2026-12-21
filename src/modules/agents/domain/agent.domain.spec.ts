@@ -66,6 +66,53 @@ describe('agent domain defaults', () => {
     expect(skills.every((skill) => skill.training === 'untrained')).toBe(true)
   })
 
+  it('automatically trains the selected origin skills without granting class skills', () => {
+    const agent = createAgent({
+      ...validInput,
+      origin: 'academico',
+      characterClass: 'combatant',
+    })
+
+    expect(agent.skills.filter((skill) => skill.training === 'trained').map((skill) => skill.id))
+      .toEqual(['ciencias', 'investigacao'])
+    expect(agent.skills).toHaveLength(SKILL_IDS.length)
+  })
+
+  it('automatically trains the skill pair for each fixed origin', () => {
+    const expected: Record<string, string[]> = {
+      'agente-de-saude': ['intuicao', 'medicina'],
+      artista: ['artes', 'enganacao'],
+      atleta: ['acrobacia', 'atletismo'],
+      chef: ['fortitude', 'profissao'],
+      criminoso: ['crime', 'furtividade'],
+      'cultista-arrependido': ['ocultismo', 'religiao'],
+      desgarrado: ['fortitude', 'sobrevivencia'],
+      engenheiro: ['profissao', 'tecnologia'],
+      executivo: ['diplomacia', 'profissao'],
+      investigador: ['investigacao', 'percepcao'],
+      lutador: ['luta', 'reflexos'],
+      magnata: ['diplomacia', 'pilotagem'],
+      mercenario: ['iniciativa', 'intimidacao'],
+      militar: ['pontaria', 'tatica'],
+      operario: ['fortitude', 'profissao'],
+      policial: ['percepcao', 'pontaria'],
+      religioso: ['religiao', 'vontade'],
+      'servidor-publico': ['intuicao', 'vontade'],
+      'teorico-da-conspiracao': ['investigacao', 'ocultismo'],
+      ti: ['investigacao', 'tecnologia'],
+      'trabalhador-rural': ['adestramento', 'sobrevivencia'],
+      trambiqueiro: ['crime', 'enganacao'],
+      universitario: ['atualidades', 'investigacao'],
+      vitima: ['reflexos', 'vontade'],
+    }
+
+    for (const [origin, skillIds] of Object.entries(expected)) {
+      const agent = createAgent({ ...validInput, origin })
+      expect(agent.skills.filter((skill) => skill.training === 'trained').map((skill) => skill.id))
+        .toEqual(skillIds)
+    }
+  })
+
   it('maps each stable skill identifier to its official name and base attribute', () => {
     expect(Object.keys(SKILL_DEFINITIONS)).toEqual(SKILL_IDS)
     expect(SKILL_DEFINITIONS).toEqual({
@@ -223,7 +270,7 @@ describe('createAgent', () => {
     first.abilities.push({ id: 'ability-1', name: 'Habilidade', category: 'origin', description: 'Descrição.' })
     first.rituals.push({
       id: 'ritual-1', name: 'Ritual', element: 'knowledge', circle: '1', execution: 'standard',
-      range: 'personal', area: '', target: '', duration: '', effect: '', resistance: '',
+      range: 'personal', area: '', target: '', duration: '', description: '', resistance: '',
       dice: '', diceDisciple: '', diceTrue: '', description: 'Descrição.',
     })
     first.inventory.push({

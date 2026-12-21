@@ -437,7 +437,6 @@ export const AgentAbilitySchema = z
     target: z.string().trim().min(1).optional(),
     requirements: z.array(z.string().trim().min(1)).optional(),
     grantedSkills: z.array(z.string().trim().min(1)).optional(),
-    mechanicalEffect: z.string().trim().min(1).optional(),
     variants: z.array(z.string().trim().min(1)).optional(),
   })
   .strict()
@@ -477,7 +476,6 @@ export const AgentRitualSchema = z
     area: z.string(),
     target: z.string(),
     duration: z.string(),
-    effect: z.string(),
     resistance: z.string(),
     dice: z.string(),
     diceDisciple: z.string(),

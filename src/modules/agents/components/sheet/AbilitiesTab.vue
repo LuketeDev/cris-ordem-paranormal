@@ -68,6 +68,43 @@ const personalEntries = computed(() =>
     )
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
 )
+function getAbilityElement(ability: AgentAbility): keyof typeof paranormalElementStyles | undefined {
+  if (ability.element) return ability.element
+
+  if (ability.category !== 'paranormal-power') return undefined
+
+  const catalogEntry = searchAbilityCatalog('paranormal-power', '').find(
+    (entry) =>
+      (ability.catalogId && entry.catalogId === ability.catalogId) ||
+      entry.id === ability.id ||
+      entry.name.localeCompare(ability.name, 'pt-BR') === 0,
+  )
+
+  return catalogEntry?.element as keyof typeof paranormalElementStyles | undefined
+}
+
+const paranormalElementStyles = {
+  knowledge: {
+    label: 'Conhecimento',
+    color: '#D9A91A',
+  },
+  energy: {
+    label: 'Energia',
+    color: '#9228DF',
+  },
+  death: {
+    label: 'Morte',
+    color: '#55545C',
+  },
+  blood: {
+    label: 'Sangue',
+    color: '#B52222',
+  },
+  fear: {
+    label: 'Medo',
+    color: '#666666',
+  },
+} as const
 function blank(): AgentAbility {
   return { id: createOccurrenceId(), name: 'Nova Habilidade', description: '' }
 }
@@ -100,9 +137,18 @@ function save() {
   modal.value = false
 }
 function addCatalogEntry(entry: AbilityCatalogEntry) {
-  const { availableIn, ...template } = entry
-  if (!availableIn.includes(catalogCategory.value)) return
-  const occurrence = copyAbilityOccurrence({ ...template, category: catalogCategory.value })
+  if (!entry.availableIn.includes(catalogCategory.value)) return
+  const occurrence = copyAbilityOccurrence({
+    id: entry.id,
+    catalogId: entry.catalogId,
+    sourceVersion: entry.sourceVersion,
+    name: entry.name,
+    category: entry.category,
+    recordType: entry.recordType,
+    ...(entry.associatedClass ? { associatedClass: entry.associatedClass } : {}),
+    ...(entry.element ? { element: entry.element as AgentAbility['element'] } : {}),
+    description: entry.description,
+  })
   const parsed = AgentAbilitySchema.safeParse(occurrence)
   if (!parsed.success) {
     error.value = parsed.error.issues[0]?.message ?? 'Não foi possível adicionar esta habilidade.'
@@ -169,6 +215,15 @@ function addPersonalEntry(entry: AgentAbility) {
             >
           </summary>
           <div class="border-t border-[var(--color-border)] px-3 pb-3 pt-3">
+            <span
+              v-if="ability.category === 'paranormal-power' && getAbilityElement(ability)"
+              class="mb-2 inline-flex rounded px-2 py-1 text-xs font-bold text-white"
+              :style="{
+                backgroundColor: paranormalElementStyles[getAbilityElement(ability)!].color,
+              }"
+            >
+              {{ paranormalElementStyles[getAbilityElement(ability)!].label }}
+            </span>
             <p
               v-if="ability.description"
               class="whitespace-pre-wrap text-sm text-[var(--color-text-secondary)]"
@@ -329,25 +384,13 @@ function addPersonalEntry(entry: AgentAbility) {
                     class="size-4 shrink-0 text-[var(--color-text-muted)] transition-transform group-open:-rotate-90"
                   /><span class="min-w-0 flex-1 font-medium">{{ entry.name }}</span
                   ><span
-                    v-if="
-                      entry.associatedClass ||
-                      entry.track ||
-                      entry.associatedOrigin ||
-                      entry.element ||
-                      entry.nexMinimum
-                    "
+                    v-if="entry.associatedClass"
                     class="text-right text-xs text-[var(--color-text-muted)]"
                     >{{
                       entry.associatedClass
                         ? categories.find((c) => c.value === entry.associatedClass)?.label
                         : ''
-                    }}{{
-                      entry.track
-                        ? ` · ${entry.recordType === 'track' ? 'Trilha: ' : ''}${entry.track}`
-                        : ''
-                    }}{{ entry.associatedOrigin ? ` · Origem: ${entry.associatedOrigin}` : ''
-                    }}{{ entry.element ? ` · ${entry.element}` : ''
-                    }}{{ entry.nexMinimum ? ` · NEX ${entry.nexMinimum}%` : '' }}</span
+                    }}</span
                   ><BaseButton
                     size="sm"
                     :aria-label="`Adicionar ${entry.name}`"
@@ -356,44 +399,21 @@ function addPersonalEntry(entry: AgentAbility) {
                   >
                 </summary>
                 <div class="border-t border-[var(--color-border)] px-3 py-3">
-                  <p v-if="entry.description" class="text-sm">{{ entry.description }}</p>
-                  <p
-                    v-if="entry.requirements?.length"
-                    class="mt-1 text-xs text-[var(--color-text-muted)]"
+                  <span
+                    v-if="entry.category === 'paranormal-power' && getAbilityElement(entry)"
+                    class="mb-2 inline-flex rounded px-2 py-1 text-xs font-bold text-white"
+                    :style="{
+                      backgroundColor: paranormalElementStyles[getAbilityElement(entry)!].color,
+                    }"
                   >
-                    Pré-requisitos: {{ entry.requirements.join('; ') }}
+                    {{ paranormalElementStyles[getAbilityElement(entry)!].label }}
+                  </span>
+
+                  <p v-if="entry.description" class="whitespace-pre-line text-sm">
+                    {{ entry.description }}
                   </p>
-                  <p
-                    v-if="entry.grantedSkills?.length"
-                    class="mt-1 text-xs text-[var(--color-text-muted)]"
-                  >
-                    Perícias da origem: {{ entry.grantedSkills.join(', ') }}
-                  </p>
-                  <p
-                    v-if="
-                      entry.costPE !== undefined ||
-                      entry.action ||
-                      entry.duration ||
-                      entry.range ||
-                      entry.target
-                    "
-                    class="mt-1 text-xs text-[var(--color-text-muted)]"
-                  >
-                    {{
-                      [
-                        entry.costPE !== undefined ? `PE: ${entry.costPE}` : '',
-                        entry.action ? `Ação: ${entry.action}` : '',
-                        entry.duration ? `Duração: ${entry.duration}` : '',
-                        entry.range ? `Alcance: ${entry.range}` : '',
-                        entry.target ? `Alvo: ${entry.target}` : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')
-                    }}
-                  </p>
-                  <p class="mt-1 text-[10px] text-[var(--color-text-muted)]">
-                    Livro-base v1.3, p. {{ entry.sourcePage }}
-                  </p>
+
+                  <p class="mt-1 text-[10px] text-[var(--color-text-muted)]">Livro-base v1.3</p>
                 </div>
               </details>
             </li>
@@ -440,12 +460,23 @@ function addPersonalEntry(entry: AgentAbility) {
                     >+</BaseButton
                   >
                 </summary>
-                <p
-                  v-if="entry.description"
-                  class="border-t border-[var(--color-border)] px-3 py-3 text-sm text-[var(--color-text-secondary)]"
-                >
-                  {{ entry.description }}
-                </p>
+                <div class="border-t border-[var(--color-border)] px-3 py-3">
+                  <span
+                    v-if="entry.category === 'paranormal-power' && getAbilityElement(entry)"
+                    class="mb-2 inline-flex rounded px-2 py-1 text-xs font-bold text-white"
+                    :style="{
+                      backgroundColor: paranormalElementStyles[getAbilityElement(entry)!].color,
+                    }"
+                  >
+                    {{ paranormalElementStyles[getAbilityElement(entry)!].label }}
+                  </span>
+
+                  <p v-if="entry.description" class="whitespace-pre-line text-sm">
+                    {{ entry.description }}
+                  </p>
+
+                  <p class="mt-1 text-[10px] text-[var(--color-text-muted)]">Livro-base v1.3</p>
+                </div>
               </details>
             </li>
           </ul>

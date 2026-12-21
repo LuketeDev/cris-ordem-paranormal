@@ -173,7 +173,6 @@ export interface AgentAbility {
   target?: string
   requirements?: string[]
   grantedSkills?: string[]
-  mechanicalEffect?: string
   variants?: string[]
 }
 
@@ -194,13 +193,12 @@ export interface AgentRitual {
   area: string
   target: string
   duration: string
-  effect: string
+  description: string
   resistance: string
   dice: string
   diceDisciple: string
   diceTrue: string
   imageUrl?: string
-  description: string
 }
 
 export type AgentRank =

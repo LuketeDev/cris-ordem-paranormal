@@ -102,7 +102,7 @@ describe('AgentCreationWizard', () => {
     await getButton(wrapper, 'Continuar').trigger('click')
 
     expect(AGENT_ORIGINS).toHaveLength(26)
-    expect(wrapper.findAll('ul li')).toHaveLength(26)
+    expect(wrapper.findAll('details')).toHaveLength(26)
     expect(wrapper.text()).toContain('Teórico da Conspiração')
     expect(wrapper.text()).not.toContain('Saber é Poder')
   })

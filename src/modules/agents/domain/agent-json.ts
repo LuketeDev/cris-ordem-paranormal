@@ -1,5 +1,10 @@
 import { AgentSchema, AgentAttributesSchema } from './agent.schema'
-import { getAgentAutomaticResources, getAgentCreationDefaults, INITIAL_ATTRIBUTES, INITIAL_NEX } from './agent.defaults'
+import {
+  getAgentAutomaticResources,
+  getAgentCreationDefaults,
+  INITIAL_ATTRIBUTES,
+  INITIAL_NEX,
+} from './agent.defaults'
 import { AGENT_ORIGINS } from '../data/origins'
 import type { Agent, AgentFunctionalData } from './agent.types'
 
@@ -30,18 +35,103 @@ function withDefaults(value: unknown, defaults: UnknownRecord, keys: readonly st
 
 function cleanList(value: unknown, keys: readonly string[]): unknown {
   return Array.isArray(value)
-    ? value.map((entry) => isRecord(entry) ? pick(entry, keys) : entry)
+    ? value.map((entry) => (isRecord(entry) ? pick(entry, keys) : entry))
     : value
 }
 
 function cleanInventory(value: unknown): unknown {
   if (!Array.isArray(value)) return value
   const fieldsByKind: Record<string, readonly string[]> = {
-    weapon: ['id', 'kind', 'name', 'spaces', 'imageUrl', 'description', 'catalogId', 'catalogVersion', 'catalogPage', 'subcategory', 'catalogProperties', 'proficiency', 'weaponType', 'grip', 'damage', 'secondaryDamage', 'critical', 'multiplier', 'damageType', 'paranormalSubtype', 'range', 'category', 'modifications', 'combatActionId'],
-    ammunition: ['id', 'kind', 'name', 'spaces', 'imageUrl', 'description', 'catalogId', 'catalogVersion', 'catalogPage', 'subcategory', 'catalogProperties', 'category', 'modifications'],
-    protection: ['id', 'kind', 'name', 'spaces', 'imageUrl', 'description', 'catalogId', 'catalogVersion', 'catalogPage', 'subcategory', 'catalogProperties', 'defense', 'category', 'modifications', 'equipped'],
-    general: ['id', 'kind', 'name', 'spaces', 'imageUrl', 'description', 'catalogId', 'catalogVersion', 'catalogPage', 'subcategory', 'catalogProperties', 'category', 'tag', 'modifications'],
-    cursed: ['id', 'kind', 'name', 'spaces', 'imageUrl', 'description', 'catalogId', 'catalogVersion', 'catalogPage', 'subcategory', 'catalogProperties', 'element', 'category', 'countsAsCurse'],
+    weapon: [
+      'id',
+      'kind',
+      'name',
+      'spaces',
+      'imageUrl',
+      'description',
+      'catalogId',
+      'catalogVersion',
+      'catalogPage',
+      'subcategory',
+      'catalogProperties',
+      'proficiency',
+      'weaponType',
+      'grip',
+      'damage',
+      'secondaryDamage',
+      'critical',
+      'multiplier',
+      'damageType',
+      'paranormalSubtype',
+      'range',
+      'category',
+      'modifications',
+      'combatActionId',
+    ],
+    ammunition: [
+      'id',
+      'kind',
+      'name',
+      'spaces',
+      'imageUrl',
+      'description',
+      'catalogId',
+      'catalogVersion',
+      'catalogPage',
+      'subcategory',
+      'catalogProperties',
+      'category',
+      'modifications',
+    ],
+    protection: [
+      'id',
+      'kind',
+      'name',
+      'spaces',
+      'imageUrl',
+      'description',
+      'catalogId',
+      'catalogVersion',
+      'catalogPage',
+      'subcategory',
+      'catalogProperties',
+      'defense',
+      'category',
+      'modifications',
+      'equipped',
+    ],
+    general: [
+      'id',
+      'kind',
+      'name',
+      'spaces',
+      'imageUrl',
+      'description',
+      'catalogId',
+      'catalogVersion',
+      'catalogPage',
+      'subcategory',
+      'catalogProperties',
+      'category',
+      'tag',
+      'modifications',
+    ],
+    cursed: [
+      'id',
+      'kind',
+      'name',
+      'spaces',
+      'imageUrl',
+      'description',
+      'catalogId',
+      'catalogVersion',
+      'catalogPage',
+      'subcategory',
+      'catalogProperties',
+      'element',
+      'category',
+      'countsAsCurse',
+    ],
   }
   return value.map((entry) => {
     if (!isRecord(entry)) return entry
@@ -51,8 +141,20 @@ function cleanInventory(value: unknown): unknown {
 }
 
 const ATTACK_FIELDS = [
-  'id', 'sourceInventoryItemId', 'name', 'damage', 'critical', 'multiplier', 'attackBonus',
-  'abilityBonus', 'damageType', 'paranormalSubtype', 'range', 'skill', 'damageAttribute', 'imageUrl',
+  'id',
+  'sourceInventoryItemId',
+  'name',
+  'damage',
+  'critical',
+  'multiplier',
+  'attackBonus',
+  'abilityBonus',
+  'damageType',
+  'paranormalSubtype',
+  'range',
+  'skill',
+  'damageAttribute',
+  'imageUrl',
   'additionalDamages',
 ] as const
 
@@ -62,7 +164,12 @@ function cleanAttacks(value: unknown): unknown {
     if (!isRecord(entry)) return entry
     const attack = pick(entry, ATTACK_FIELDS)
     if (Array.isArray(attack.additionalDamages)) {
-      attack.additionalDamages = cleanList(attack.additionalDamages, ['id', 'expression', 'type', 'paranormalSubtype'])
+      attack.additionalDamages = cleanList(attack.additionalDamages, [
+        'id',
+        'expression',
+        'type',
+        'paranormalSubtype',
+      ])
     }
     return attack
   })
@@ -95,7 +202,11 @@ function reidentifyOccurrences(data: UnknownRecord): void {
         ...entry,
         id,
         ...(Array.isArray(entry.additionalDamages)
-          ? { additionalDamages: entry.additionalDamages.map((damage) => isRecord(damage) ? { ...damage, id: freshId() } : damage) }
+          ? {
+              additionalDamages: entry.additionalDamages.map((damage) =>
+                isRecord(damage) ? { ...damage, id: freshId() } : damage,
+              ),
+            }
           : {}),
       }
     })
@@ -112,13 +223,17 @@ function reidentifyOccurrences(data: UnknownRecord): void {
     data.attacks = data.attacks.map((entry) => {
       if (!isRecord(entry)) return entry
       return typeof entry.sourceInventoryItemId === 'string'
-        ? { ...entry, sourceInventoryItemId: inventoryIds.get(entry.sourceInventoryItemId) ?? entry.sourceInventoryItemId }
+        ? {
+            ...entry,
+            sourceInventoryItemId:
+              inventoryIds.get(entry.sourceInventoryItemId) ?? entry.sourceInventoryItemId,
+          }
         : entry
     })
   }
   for (const key of ['abilities', 'rituals'] as const) {
     if (Array.isArray(data[key])) {
-      data[key] = data[key].map((entry) => isRecord(entry) ? { ...entry, id: freshId() } : entry)
+      data[key] = data[key].map((entry) => (isRecord(entry) ? { ...entry, id: freshId() } : entry))
     }
   }
 }
@@ -127,17 +242,30 @@ function normalizeAgentImportData(parsed: unknown): AgentFunctionalData {
   if (!isRecord(parsed)) throw new TypeError('O JSON da ficha precisa ser um objeto.')
 
   const characterClass = parsed.characterClass
-  if (characterClass !== 'combatant' && characterClass !== 'specialist' && characterClass !== 'occultist') {
+  if (
+    characterClass !== 'combatant' &&
+    characterClass !== 'specialist' &&
+    characterClass !== 'occultist'
+  ) {
     throw new TypeError('Classe ausente ou inválida.')
   }
-  if (typeof parsed.origin !== 'string' || !AGENT_ORIGINS.some((origin) => origin.id === parsed.origin)) {
+  if (
+    typeof parsed.origin !== 'string' ||
+    !AGENT_ORIGINS.some((origin) => origin.id === parsed.origin)
+  ) {
     throw new TypeError('Origem ausente ou inválida.')
   }
 
   const nex = parsed.nex === undefined ? INITIAL_NEX : parsed.nex
-  const attributes = AgentAttributesSchema.parse(withDefaults(parsed.attributes, INITIAL_ATTRIBUTES, [
-    'agility', 'strength', 'intellect', 'presence', 'vigor',
-  ]))
+  const attributes = AgentAttributesSchema.parse(
+    withDefaults(parsed.attributes, INITIAL_ATTRIBUTES, [
+      'agility',
+      'strength',
+      'intellect',
+      'presence',
+      'vigor',
+    ]),
+  )
   const creationDefaults = getAgentCreationDefaults(characterClass, attributes)
   const automaticResources = getAgentAutomaticResources(characterClass, attributes, nex as number)
   const combatDefaults = creationDefaults.combat
@@ -148,20 +276,67 @@ function normalizeAgentImportData(parsed: unknown): AgentFunctionalData {
     characterClass,
     nex,
     attributes,
-    skills: cleanList(parsed.skills === undefined ? creationDefaults.skills : parsed.skills, ['id', 'training']),
-    resources: withDefaults(parsed.resources, automaticResources, ['hitPoints', 'effortPoints', 'sanity']),
+    skills: cleanList(parsed.skills === undefined ? creationDefaults.skills : parsed.skills, [
+      'id',
+      'training',
+    ]),
+    resources: withDefaults(parsed.resources, automaticResources, [
+      'hitPoints',
+      'effortPoints',
+      'sanity',
+    ]),
     combat: withDefaults(parsed.combat, combatDefaults, [
-      'defense', 'defenseBonus', 'resistances', 'proficiencies', 'protection', 'block', 'dodge',
-      'counterattack', 'defensePenalty',
+      'defense',
+      'defenseBonus',
+      'resistances',
+      'proficiencies',
+      'protection',
+      'block',
+      'dodge',
+      'counterattack',
+      'defensePenalty',
     ]),
     abilities: cleanList(parsed.abilities === undefined ? [] : parsed.abilities, [
-      'id', 'name', 'category', 'description', 'imageUrl', 'catalogId', 'sourcePage', 'sourceVersion',
-      'recordType', 'associatedClass', 'associatedOrigin', 'track', 'element', 'nexMinimum', 'costPE',
-      'action', 'duration', 'range', 'target', 'requirements', 'grantedSkills', 'mechanicalEffect', 'variants',
+      'id',
+      'name',
+      'category',
+      'description',
+      'imageUrl',
+      'catalogId',
+      'sourcePage',
+      'sourceVersion',
+      'recordType',
+      'associatedClass',
+      'associatedOrigin',
+      'track',
+      'element',
+      'nexMinimum',
+      'costPE',
+      'action',
+      'duration',
+      'range',
+      'target',
+      'requirements',
+      'grantedSkills',
+      'variants',
     ]),
     rituals: cleanList(parsed.rituals === undefined ? [] : parsed.rituals, [
-      'id', 'name', 'element', 'circle', 'execution', 'range', 'area', 'target', 'duration', 'effect',
-      'resistance', 'dice', 'diceDisciple', 'diceTrue', 'imageUrl', 'description',
+      'id',
+      'name',
+      'element',
+      'circle',
+      'execution',
+      'range',
+      'area',
+      'target',
+      'duration',
+      'description',
+      'resistance',
+      'dice',
+      'diceDisciple',
+      'diceTrue',
+      'imageUrl',
+      'description',
     ]),
     inventory: cleanInventory(parsed.inventory === undefined ? [] : parsed.inventory),
     attacks: cleanAttacks(parsed.attacks === undefined ? [] : parsed.attacks),
@@ -170,7 +345,10 @@ function normalizeAgentImportData(parsed: unknown): AgentFunctionalData {
 
   if (isRecord(data.resources)) {
     for (const key of ['hitPoints', 'effortPoints', 'sanity'] as const) {
-      data.resources[key] = withDefaults(data.resources[key], automaticResources[key], ['current', 'maximum'])
+      data.resources[key] = withDefaults(data.resources[key], automaticResources[key], [
+        'current',
+        'maximum',
+      ])
     }
   }
   if (isRecord(data.combat)) {
@@ -178,20 +356,35 @@ function normalizeAgentImportData(parsed: unknown): AgentFunctionalData {
     data.combat.proficiencies = data.combat.proficiencies ?? []
   }
   if (parsed.descriptionSections !== undefined) {
-    data.descriptionSections = withDefaults(parsed.descriptionSections, {
-      notes: '', appearance: '', personality: '', history: '', objective: '',
-    }, ['notes', 'appearance', 'personality', 'history', 'objective'])
+    data.descriptionSections = withDefaults(
+      parsed.descriptionSections,
+      {
+        notes: '',
+        appearance: '',
+        personality: '',
+        history: '',
+        objective: '',
+      },
+      ['notes', 'appearance', 'personality', 'history', 'objective'],
+    )
   }
   if (parsed.inventoryDetails !== undefined) {
     if (isRecord(parsed.inventoryDetails)) {
-      const details = pick(parsed.inventoryDetails, ['prestige', 'rank', 'creditLimit', 'itemLimits'])
-      if (isRecord(details.itemLimits)) details.itemLimits = pick(details.itemLimits, ['I', 'II', 'III', 'IV'])
+      const details = pick(parsed.inventoryDetails, [
+        'prestige',
+        'rank',
+        'creditLimit',
+        'itemLimits',
+      ])
+      if (isRecord(details.itemLimits))
+        details.itemLimits = pick(details.itemLimits, ['I', 'II', 'III', 'IV'])
       data.inventoryDetails = details
     } else {
       data.inventoryDetails = parsed.inventoryDetails
     }
   }
-  if (parsed.ritualDifficultyModifier !== undefined) data.ritualDifficultyModifier = parsed.ritualDifficultyModifier
+  if (parsed.ritualDifficultyModifier !== undefined)
+    data.ritualDifficultyModifier = parsed.ritualDifficultyModifier
 
   reidentifyOccurrences(data)
 
@@ -206,13 +399,38 @@ function normalizeAgentImportData(parsed: unknown): AgentFunctionalData {
     documentVersion: 1,
   })
   const {
-    name, playerName, origin, characterClass: validatedClass, nex: validatedNex, attributes: validatedAttributes,
-    skills, resources, combat, abilities, rituals, inventory, attacks, inventoryDetails,
-    ritualDifficultyModifier, description, descriptionSections,
+    name,
+    playerName,
+    origin,
+    characterClass: validatedClass,
+    nex: validatedNex,
+    attributes: validatedAttributes,
+    skills,
+    resources,
+    combat,
+    abilities,
+    rituals,
+    inventory,
+    attacks,
+    inventoryDetails,
+    ritualDifficultyModifier,
+    description,
+    descriptionSections,
   } = validated
   return {
-    name, playerName, origin, characterClass: validatedClass, nex: validatedNex,
-    attributes: validatedAttributes, skills, resources, combat, abilities, rituals, inventory, attacks,
+    name,
+    playerName,
+    origin,
+    characterClass: validatedClass,
+    nex: validatedNex,
+    attributes: validatedAttributes,
+    skills,
+    resources,
+    combat,
+    abilities,
+    rituals,
+    inventory,
+    attacks,
     ...(inventoryDetails ? { inventoryDetails } : {}),
     ...(ritualDifficultyModifier !== undefined ? { ritualDifficultyModifier } : {}),
     description,
@@ -251,7 +469,9 @@ export function serializeAgentForExport(agent: Agent): string {
     inventory: valid.inventory,
     attacks: valid.attacks,
     ...(valid.inventoryDetails ? { inventoryDetails: valid.inventoryDetails } : {}),
-    ...(valid.ritualDifficultyModifier !== undefined ? { ritualDifficultyModifier: valid.ritualDifficultyModifier } : {}),
+    ...(valid.ritualDifficultyModifier !== undefined
+      ? { ritualDifficultyModifier: valid.ritualDifficultyModifier }
+      : {}),
     description: valid.description,
     ...(valid.descriptionSections ? { descriptionSections: valid.descriptionSections } : {}),
   }
@@ -259,7 +479,8 @@ export function serializeAgentForExport(agent: Agent): string {
 }
 
 export function getAgentExportFilename(name: string): string {
-  const normalized = name.normalize('NFD')
+  const normalized = name
+    .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .replace(/\s+/g, '_')
     .replace(/[^A-Za-z0-9_]/g, '_')
@@ -269,7 +490,9 @@ export function getAgentExportFilename(name: string): string {
 }
 
 export function downloadAgentJson(agent: Agent): void {
-  const blob = new Blob([serializeAgentForExport(agent)], { type: 'application/json;charset=utf-8' })
+  const blob = new Blob([serializeAgentForExport(agent)], {
+    type: 'application/json;charset=utf-8',
+  })
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url

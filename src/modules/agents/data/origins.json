@@ -1,0 +1,133 @@
+[
+  {
+    "id": "academico",
+    "name": "Acadêmico",
+    "trainedSkills": ["ciencias", "investigacao"]
+  },
+  {
+    "id": "agente-de-saude",
+    "name": "Agente de Saúde",
+    "trainedSkills": ["intuicao", "medicina"]
+  },
+  {
+    "id": "amnesico",
+    "name": "Amnésico",
+    "trainedSkills": [],
+    "skillsNote": "Duas perícias à escolha do mestre."
+  },
+  {
+    "id": "artista",
+    "name": "Artista",
+    "trainedSkills": ["artes", "enganacao"]
+  },
+  {
+    "id": "atleta",
+    "name": "Atleta",
+    "trainedSkills": ["acrobacia", "atletismo"]
+  },
+  {
+    "id": "chef",
+    "name": "Chef",
+    "trainedSkills": ["fortitude", "profissao"]
+  },
+  {
+    "id": "criminoso",
+    "name": "Criminoso",
+    "trainedSkills": ["crime", "furtividade"]
+  },
+  {
+    "id": "cultista-arrependido",
+    "name": "Cultista Arrependido",
+    "trainedSkills": ["ocultismo", "religiao"]
+  },
+  {
+    "id": "desgarrado",
+    "name": "Desgarrado",
+    "trainedSkills": ["fortitude", "sobrevivencia"]
+  },
+  {
+    "id": "engenheiro",
+    "name": "Engenheiro",
+    "trainedSkills": ["profissao", "tecnologia"]
+  },
+  {
+    "id": "executivo",
+    "name": "Executivo",
+    "trainedSkills": ["diplomacia", "profissao"]
+  },
+  {
+    "id": "investigador",
+    "name": "Investigador",
+    "trainedSkills": ["investigacao", "percepcao"]
+  },
+  {
+    "id": "lutador",
+    "name": "Lutador",
+    "trainedSkills": ["luta", "reflexos"]
+  },
+  {
+    "id": "magnata",
+    "name": "Magnata",
+    "trainedSkills": ["diplomacia", "pilotagem"]
+  },
+  {
+    "id": "mercenario",
+    "name": "Mercenário",
+    "trainedSkills": ["iniciativa", "intimidacao"]
+  },
+  {
+    "id": "militar",
+    "name": "Militar",
+    "trainedSkills": ["pontaria", "tatica"]
+  },
+  {
+    "id": "operario",
+    "name": "Operário",
+    "trainedSkills": ["fortitude", "profissao"]
+  },
+  {
+    "id": "policial",
+    "name": "Policial",
+    "trainedSkills": ["percepcao", "pontaria"]
+  },
+  {
+    "id": "religioso",
+    "name": "Religioso",
+    "trainedSkills": ["religiao", "vontade"]
+  },
+  {
+    "id": "servidor-publico",
+    "name": "Servidor Público",
+    "trainedSkills": ["intuicao", "vontade"]
+  },
+  {
+    "id": "teorico-da-conspiracao",
+    "name": "Teórico da Conspiração",
+    "trainedSkills": ["investigacao", "ocultismo"]
+  },
+  {
+    "id": "ti",
+    "name": "T.I.",
+    "trainedSkills": ["investigacao", "tecnologia"]
+  },
+  {
+    "id": "trabalhador-rural",
+    "name": "Trabalhador Rural",
+    "trainedSkills": ["adestramento", "sobrevivencia"]
+  },
+  {
+    "id": "trambiqueiro",
+    "name": "Trambiqueiro",
+    "trainedSkills": ["crime", "enganacao"]
+  },
+  {
+    "id": "universitario",
+    "name": "Universitário",
+    "trainedSkills": ["atualidades", "investigacao"]
+  },
+  {
+    "id": "vitima",
+    "name": "Vítima",
+    "trainedSkills": ["reflexos", "vontade"]
+  }
+]

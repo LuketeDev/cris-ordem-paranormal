@@ -251,6 +251,34 @@ describe('AgentSheetPage', () => {
     }), agent)
   })
 
+  it('recalculates PV automatically when Calejado is added or removed', async () => {
+    const wrapper = await mountSheet()
+    const baseMaximum = agent.resources.hitPoints.maximum
+    await wrapper.get('[role="tab"][aria-label="Habilidades"]').trigger('click')
+    await wrapper.findAll('button').find((button) => button.text() === 'Criar habilidade')!.trigger('click')
+
+    const dialog = document.body.querySelector('[role="dialog"]')!
+    const inputs = dialog.querySelectorAll('input')
+    inputs[0]!.value = 'Calejado'
+    inputs[0]!.dispatchEvent(new Event('input', { bubbles: true }))
+    const description = dialog.querySelector('textarea')!
+    ;(description as HTMLTextAreaElement).value = 'Recebe PV adicionais por NEX.'
+    description.dispatchEvent(new Event('input', { bubbles: true }))
+    await flushPromises()
+    ;(dialog.querySelector('form') as HTMLFormElement).requestSubmit()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Calejado')
+    await wrapper.get('[data-testid="save-agent"]').trigger('click')
+    await flushPromises()
+    expect(mocks.update).toHaveBeenCalledWith('agent-1', expect.objectContaining({
+      resources: expect.objectContaining({
+        hitPoints: { current: agent.resources.hitPoints.current + 1, maximum: baseMaximum + 1 },
+      }),
+      abilities: [expect.objectContaining({ name: 'Calejado' })],
+    }), agent)
+  })
+
   it('creates a combat action and persists it through the normal save flow', async () => {
     const wrapper = await mountSheet()
     await wrapper.get('[role="tab"][aria-label="Combate"]').trigger('click')

@@ -207,7 +207,7 @@ describe('agent JSON interchange', () => {
       rituals: [{
         id: 'source-ritual', name: 'Perturbação', element: 'energy', circle: '2', execution: 'standard',
         range: 'short', area: 'Alvo único', target: 'Uma criatura', duration: 'Instantânea',
-        effect: 'Efeito completo', resistance: 'Vontade reduz à metade', dice: '4d6',
+        description: 'Descrição completa', resistance: 'Vontade reduz à metade', dice: '4d6',
         diceDisciple: '6d6', diceTrue: '8d6', description: 'Descrição do ritual.',
       }],
       inventoryDetails: {

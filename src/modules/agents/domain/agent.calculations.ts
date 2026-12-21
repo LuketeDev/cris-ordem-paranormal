@@ -9,12 +9,45 @@ import {
 
 type ResourceSet = Agent['resources']
 
+/**
+ * Efeitos passivos de habilidades que alteram os recursos máximos.
+ * A identificação usa catalogId quando disponível e o nome como fallback
+ * para habilidades antigas ou cadastradas manualmente.
+ */
+export function getAbilityAutomaticResourceBonuses(
+  abilities: Agent['abilities'],
+  nex: number,
+): Pick<ResourceSet, 'hitPoints' | 'effortPoints' | 'sanity'> {
+  const hasCalejado = abilities.some((ability) => {
+    const catalogId = ability.catalogId?.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-BR')
+    const name = ability.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-BR')
+    return catalogId === 'calejado' || name === 'calejado'
+  })
+
+  return {
+    hitPoints: { current: 0, maximum: hasCalejado ? Math.floor(nex / 5) : 0 },
+    effortPoints: { current: 0, maximum: 0 },
+    sanity: { current: 0, maximum: 0 },
+  }
+}
+
 export function getAutomaticAgentResources(
   characterClass: AgentClass,
   attributes: AgentAttributes,
   nex = 5,
+  abilities: Agent['abilities'] = [],
 ): ResourceSet {
-  return getAgentAutomaticResources(characterClass, attributes, nex)
+  const resources = getAgentAutomaticResources(characterClass, attributes, nex)
+  const bonuses = getAbilityAutomaticResourceBonuses(abilities, nex)
+
+  return {
+    hitPoints: {
+      current: resources.hitPoints.current + bonuses.hitPoints.maximum,
+      maximum: resources.hitPoints.maximum + bonuses.hitPoints.maximum,
+    },
+    effortPoints: resources.effortPoints,
+    sanity: resources.sanity,
+  }
 }
 
 export function recalculateResourcesPreservingManualDeltas(

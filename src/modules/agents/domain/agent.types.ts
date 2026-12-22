@@ -91,6 +91,7 @@ export const SKILL_DEFINITIONS: Record<SkillId, SkillDefinition> = {
 export interface AgentSkill {
   id: SkillId
   training: SkillTraining
+  otherBonus: number
 }
 
 export const SKILL_TRAINING_BONUS: Record<SkillTraining, number> = {

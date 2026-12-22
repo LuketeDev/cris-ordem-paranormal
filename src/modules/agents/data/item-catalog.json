@@ -1,12 +1,591 @@
 [
   {
-    "id": "item-exemplo",
-    "name": "Item de exemplo",
+    "id": "acha",
+    "name": "Acha",
     "section": "weapon",
-    "subcategory": "Exemplo · Corpo a corpo",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Um machado grande e pesado, usado no corte de árvores largas.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "1d12",
+      "critical": "20/×3",
+      "damageType": "cut",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "arco",
+    "name": "Arco",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Arma de disparo",
+    "equipmentCategory": "0",
+    "spaces": 2,
+    "summary": "Um arco e flecha comum, próprio para tiro ao alvo.",
+    "properties": {
+      "weaponType": "ranged",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "1d6",
+      "critical": "20/×3",
+      "damageType": "piercing",
+      "range": "medium"
+    },
+    "pending": []
+  },
+  {
+    "id": "arco-composto",
+    "name": "Arco Composto",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Arma de disparo",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Este arco moderno usa materiais de alta tensão e um sistema de roldanas para gerar mais pressão. Ao contrário de outras armas de disparo, permite que você aplique seu valor de Força às rolagens de dano.",
+    "properties": {
+      "weaponType": "ranged",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "1d10",
+      "critical": "20/×3",
+      "damageType": "piercing",
+      "range": "medium"
+    },
+    "pending": []
+  },
+  {
+    "id": "balestra",
+    "name": "Balestra",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Arma de disparo",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Uma besta pesada, capaz de disparos poderosos. Exige uma ação de movimento para ser recarregada a cada disparo.",
+    "properties": {
+      "weaponType": "ranged",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "1d12",
+      "critical": "19/×2",
+      "damageType": "piercing",
+      "range": "medium"
+    },
+    "pending": []
+  },
+  {
+    "id": "bastao",
+    "name": "Bastão",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Corpo a corpo",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Um cilindro de madeira maciça. Pode ser um taco de beisebol, um cacetete da polícia, uma tonfa ou apenas uma clava envolta em pregos ou arame farpado. Você pode empunhar um bastão com uma mão (dano 1d6) ou com as duas (dano 1d8).",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "one-handed",
+      "agile": false,
+      "damage": "1d6/1d8",
+      "critical": "20/×2",
+      "damageType": "impact",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "bazuca",
+    "name": "Bazuca",
+    "section": "weapon",
+    "subcategory": "Armas Pesadas · Arma de fogo",
+    "equipmentCategory": "III",
+    "spaces": 2,
+    "summary": "Este lança-foguetes foi concebido como uma arma anti-tanques, mas também se mostrou eficaz contra criaturas. A bazuca causa seu dano no alvo atingido e em todos os seres num raio de 3m; esses seres (mas não o alvo atingido diretamente) têm direito a um teste de Reflexos (DT Agi) para reduzir o dano à metade. Você pode disparar o foguete num ponto qualquer em alcance médio, em vez de num ser específico; nesse caso, não precisa rolar ataque e não tem chance de errar (mas também não acerta nenhum ser diretamente). A bazuca exige uma ação de movimento para ser recarregada a cada disparo.",
+    "properties": {
+      "weaponType": "firearm",
+      "proficiencyGroup": "heavy",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "10d8",
+      "critical": "20/×2",
+      "damageType": "impact",
+      "range": "medium"
+    },
+    "pending": []
+  },
+  {
+    "id": "besta",
+    "name": "Besta",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Arma de disparo",
+    "equipmentCategory": "0",
+    "spaces": 2,
+    "summary": "Esta arma da antiguidade exige uma ação de movimento para ser recarregada a cada disparo.",
+    "properties": {
+      "weaponType": "ranged",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "1d8",
+      "critical": "19/×2",
+      "damageType": "piercing",
+      "range": "medium"
+    },
+    "pending": []
+  },
+  {
+    "id": "cajado",
+    "name": "Cajado",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Corpo a corpo",
+    "equipmentCategory": "0",
+    "spaces": 2,
+    "summary": "Um cabo de madeira ou barra de ferro longo. Usado em artes marciais. É uma arma ágil. Além disso, pode ser usado com Combater com Duas Armas (e poderes similares) para fazer ataques adicionais, como se fosse uma arma de uma mão e uma arma leve.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "two-handed",
+      "agile": true,
+      "damage": "1d6/1d6",
+      "critical": "20/×2",
+      "damageType": "impact",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "coronhada",
+    "name": "Coronhada",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Corpo a corpo",
+    "equipmentCategory": "-",
+    "spaces": 0,
+    "summary": "Você pode usar uma arma de fogo como uma arma corpo a corpo. O dano é 1d4 para armas de fogo leves e de uma mão (como pistolas) e 1d6 para armas de fogo de duas mãos (como fuzis).",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "light",
+      "agile": false,
+      "damage": "1d4/1d6",
+      "critical": "20/×2",
+      "damageType": "impact",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "corrente",
+    "name": "Corrente",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Um pedaço de corrente grossa pode ser usado como uma arma bastante efetiva. A corrente fornece +2 em testes para desarmar e derrubar.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "one-handed",
+      "agile": false,
+      "damage": "1d8",
+      "critical": "20/×2",
+      "damageType": "impact",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "espada",
+    "name": "Espada",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
     "equipmentCategory": "I",
     "spaces": 1,
-    "summary": "Substitua pela descrição do item.",
+    "summary": "Uma arma medieval, como uma espada longa dos cavaleiros europeus ou uma cimitarra sarracena. Você pode empunhar uma espada com uma mão (dano 1d8) ou com as duas (dano 1d10).",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "one-handed",
+      "agile": false,
+      "damage": "1d8/1d10",
+      "critical": "19/×2",
+      "damageType": "cut",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "espingarda",
+    "name": "Espingarda",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Arma de fogo",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Arma de fogo longa e com cano liso. A espingarda causa apenas metade do dano em alcance médio ou maior.",
+    "properties": {
+      "weaponType": "firearm",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "4d6",
+      "critical": "20/×3",
+      "damageType": "ballistic",
+      "range": "short"
+    },
+    "pending": []
+  },
+  {
+    "id": "faca",
+    "name": "Faca",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Corpo a corpo",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Uma lâmina longa e afiada, como uma navalha, uma faca de churrasco ou uma faca militar (facas de cozinha pequenas causam apenas 1d3 pontos de dano). É uma arma ágil e pode ser arremessada.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee",
+        "ranged"
+      ],
+      "grip": "light",
+      "agile": true,
+      "damage": "1d4",
+      "critical": "19/×2",
+      "damageType": "cut",
+      "range": "short"
+    },
+    "pending": []
+  },
+  {
+    "id": "florete",
+    "name": "Florete",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Esta espada de lâmina fina e comprida é usada por esgrimistas. É uma arma ágil.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "one-handed",
+      "agile": true,
+      "damage": "1d6",
+      "critical": "18/×2",
+      "damageType": "cut",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "fuzil-de-assalto",
+    "name": "Fuzil de Assalto",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Arma de fogo",
+    "equipmentCategory": "II",
+    "spaces": 2,
+    "summary": "A arma de fogo padrão da maioria dos exércitos modernos. É uma arma automática.",
+    "properties": {
+      "weaponType": "firearm",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "2d10",
+      "critical": "19/×3",
+      "damageType": "ballistic",
+      "range": "medium"
+    },
+    "pending": []
+  },
+  {
+    "id": "fuzil-de-caca",
+    "name": "Fuzil de Caça",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Arma de fogo",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Esta arma de fogo é bastante popular entre fazendeiros, caçadores e atiradores esportistas.",
+    "properties": {
+      "weaponType": "firearm",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "2d8",
+      "critical": "19/×3",
+      "damageType": "ballistic",
+      "range": "medium"
+    },
+    "pending": []
+  },
+  {
+    "id": "fuzil-de-precisao",
+    "name": "Fuzil de Precisão",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Arma de fogo",
+    "equipmentCategory": "III",
+    "spaces": 2,
+    "summary": "Esta arma de fogo de uso militar é projetada para disparos longos e precisos. Se for veterano em Pontaria e mirar com um fuzil de precisão, você recebe +5 na margem de ameaça de seu ataque.",
+    "properties": {
+      "weaponType": "firearm",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "2d10",
+      "critical": "19/×3",
+      "damageType": "ballistic",
+      "range": "long"
+    },
+    "pending": []
+  },
+  {
+    "id": "gadanho",
+    "name": "Gadanho",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Uma ferramenta agrícola, o gadanho é uma versão maior da foice, para uso com as duas mãos. Foi criada para ceifar cereais, mas também pode ceifar vidas.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "2d4",
+      "critical": "20/×4",
+      "damageType": "cut",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "katana",
+    "name": "Katana",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Originária do Japão, esta espada longa e levemente curvada transcendeu os séculos. É uma arma ágil. Se você for veterano em Luta pode usá-la como uma arma de uma mão.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "two-handed",
+      "agile": true,
+      "damage": "1d10",
+      "critical": "19/×2",
+      "damageType": "cut",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "lanca",
+    "name": "Lança",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Corpo a corpo",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Uma haste de madeira com uma ponta metálica afiada, a lança é uma arma arcaica, mas usada ainda hoje por artistas marciais. Pode ser arremessada.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee",
+        "ranged"
+      ],
+      "grip": "one-handed",
+      "agile": false,
+      "damage": "1d6",
+      "critical": "20/×2",
+      "damageType": "piercing",
+      "range": "short"
+    },
+    "pending": []
+  },
+  {
+    "id": "lanca-chamas",
+    "name": "Lança-chamas",
+    "section": "weapon",
+    "subcategory": "Armas Pesadas · Arma de fogo",
+    "equipmentCategory": "III",
+    "spaces": 2,
+    "summary": "Equipamento militar que esguicha líquido inflamável incandescente. Um lança-chamas atinge todos os seres em uma linha de 1,5m de largura com alcance curto, mas não alcança além disso. Faça um único teste de ataque e compare o resultado com a Defesa de todos os seres na área. Além de sofrer dano, seres atingidos ficam em chamas.",
+    "properties": {
+      "weaponType": "firearm",
+      "proficiencyGroup": "heavy",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "6d6",
+      "critical": "20/×2",
+      "damageType": "fire",
+      "range": "short"
+    },
+    "pending": []
+  },
+  {
+    "id": "maca",
+    "name": "Maça",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Bastão com uma cabeça metálica cheia de protuberâncias.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "one-handed",
+      "agile": false,
+      "damage": "2d4",
+      "critical": "20/×2",
+      "damageType": "impact",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "machadinha",
+    "name": "Machadinha",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Ferramenta útil para cortar madeira, pode ser facilmente encontrada em canteiros de obras e fazendas. Pode ser arremessada.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee",
+        "ranged"
+      ],
+      "grip": "light",
+      "agile": false,
+      "damage": "1d6",
+      "critical": "20/×3",
+      "damageType": "cut",
+      "range": "short"
+    },
+    "pending": []
+  },
+  {
+    "id": "machado",
+    "name": "Machado",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Uma ferramenta importante para lenhadores e bombeiros, um machado pode causar ferimentos terríveis.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "one-handed",
+      "agile": false,
+      "damage": "1d8",
+      "critical": "20/×3",
+      "damageType": "cut",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "machete",
+    "name": "Machete",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Corpo a corpo",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Uma lâmina longa, muito usada como ferramenta para abrir trilhas.",
     "properties": {
       "weaponType": "melee",
       "proficiencyGroup": "simple",
@@ -17,10 +596,1399 @@
       "grip": "one-handed",
       "agile": false,
       "damage": "1d6",
+      "critical": "19/×2",
+      "damageType": "cut",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "marreta",
+    "name": "Marreta",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Normalmente usada para demolir paredes, também pode ser usada para demolir pessoas. Use estas estatísticas para outras ferramentas de construção civil, como picaretas.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "3d4",
       "critical": "20/×2",
       "damageType": "impact",
       "range": "melee"
     },
     "pending": []
+  },
+  {
+    "id": "martelo",
+    "name": "Martelo",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Corpo a corpo",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Esta ferramenta comum pode ser usada como arma na falta de opções melhores.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "light",
+      "agile": false,
+      "damage": "1d6",
+      "critical": "20/×2",
+      "damageType": "impact",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "metralhadora",
+    "name": "Metralhadora",
+    "section": "weapon",
+    "subcategory": "Armas Pesadas · Arma de fogo",
+    "equipmentCategory": "II",
+    "spaces": 2,
+    "summary": "Uma arma de fogo pesada, de uso militar. Para atacar com uma metralhadora, você precisa ter Força 4 ou maior ou gastar uma ação de movimento para apoiá-la em seu tripé ou suporte apropriado; caso contrário, sofre –5 em seus ataques. Uma metralhadora é uma arma automática.",
+    "properties": {
+      "weaponType": "firearm",
+      "proficiencyGroup": "heavy",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "2d12",
+      "critical": "19/×3",
+      "damageType": "ballistic",
+      "range": "medium"
+    },
+    "pending": []
+  },
+  {
+    "id": "montante",
+    "name": "Montante",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Enorme e pesada, esta espada de 1,5m de comprimento foi uma das armas mais poderosas em seu tempo.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "2d6",
+      "critical": "19/×2",
+      "damageType": "cut",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "motosserra",
+    "name": "Motosserra",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Uma ferramenta motorizada capaz de causar ferimentos profundos; sempre que rolar um 6 em um dado de dano com uma motosserra, role um dado de dano adicional. Apesar de potente, esta arma é muito desajeitada e impõe uma penalidade de -1d20 nos seus testes de ataque. Ligar uma motosserra gasta uma ação de movimento.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "two-handed",
+      "agile": false,
+      "damage": "3d6",
+      "critical": "20/×2",
+      "damageType": "cut",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "nunchaku",
+    "name": "Nunchaku",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Corpo a corpo",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Dois bastões curtos de madeira ligados por uma corrente. É uma arma ágil.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "light",
+      "agile": true,
+      "damage": "1d8",
+      "critical": "20/×2",
+      "damageType": "impact",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "pistola",
+    "name": "Pistola",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Arma de fogo",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Uma arma de mão comum entre policiais e militares por ser facilmente recarregável.",
+    "properties": {
+      "weaponType": "firearm",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "light",
+      "agile": false,
+      "damage": "1d12",
+      "critical": "18/×2",
+      "damageType": "ballistic",
+      "range": "short"
+    },
+    "pending": []
+  },
+  {
+    "id": "punhal",
+    "name": "Punhal",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Corpo a corpo",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Uma faca de lâmina longa e pontiaguda, usada por cultistas em seus rituais. É uma arma ágil.",
+    "properties": {
+      "weaponType": "melee",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "luta",
+      "attackTypes": [
+        "melee"
+      ],
+      "grip": "light",
+      "agile": true,
+      "damage": "1d4",
+      "critical": "20/×3",
+      "damageType": "piercing",
+      "range": "melee"
+    },
+    "pending": []
+  },
+  {
+    "id": "revolver",
+    "name": "Revólver",
+    "section": "weapon",
+    "subcategory": "Armas Simples · Arma de fogo",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "A arma de fogo mais comum, e uma das mais confiáveis.",
+    "properties": {
+      "weaponType": "firearm",
+      "proficiencyGroup": "simple",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "light",
+      "agile": false,
+      "damage": "2d6",
+      "critical": "19/×3",
+      "damageType": "ballistic",
+      "range": "short"
+    },
+    "pending": []
+  },
+  {
+    "id": "submetralhadora",
+    "name": "Submetralhadora",
+    "section": "weapon",
+    "subcategory": "Armas Táticas · Arma de fogo",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Esta arma de fogo automática pode ser empunhada com apenas uma mão.",
+    "properties": {
+      "weaponType": "firearm",
+      "proficiencyGroup": "tactical",
+      "proficiencySkill": "pontaria",
+      "attackTypes": [
+        "ranged"
+      ],
+      "grip": "one-handed",
+      "agile": false,
+      "damage": "2d6",
+      "critical": "19/×3",
+      "damageType": "ballistic",
+      "range": "short"
+    },
+    "pending": []
+  },
+  {
+    "id": "balas-curtas",
+    "name": "Balas Curtas",
+    "section": "ammunition",
+    "subcategory": "Munições",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Munição básica, usada em pistolas, revólveres e submetralhadoras. Um pacote de balas curtas dura duas cenas.",
+    "properties": {
+      "ammunitionType": "short-bullets",
+      "compatibleWeapons": [
+        "pistola",
+        "revolver",
+        "submetralhadora"
+      ],
+      "duration": "two-scenes"
+    },
+    "pending": []
+  },
+  {
+    "id": "balas-longas",
+    "name": "Balas Longas",
+    "section": "ammunition",
+    "subcategory": "Munições",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Maior e mais potente, esta munição é usada em fuzis e metralhadoras. Um pacote de balas longas dura uma cena.",
+    "properties": {
+      "ammunitionType": "long-bullets",
+      "compatibleWeapons": [
+        "fuzil-de-assalto",
+        "fuzil-de-caca",
+        "fuzil-de-precisao",
+        "metralhadora"
+      ],
+      "duration": "scene"
+    },
+    "pending": []
+  },
+  {
+    "id": "cartuchos",
+    "name": "Cartuchos",
+    "section": "ammunition",
+    "subcategory": "Munições",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Usados em espingardas, esses cartuchos são carregados com esferas de chumbo. Um pacote de cartuchos dura uma cena.",
+    "properties": {
+      "ammunitionType": "shells",
+      "compatibleWeapons": [
+        "espingarda"
+      ],
+      "duration": "scene"
+    },
+    "pending": []
+  },
+  {
+    "id": "combustivel",
+    "name": "Combustível",
+    "section": "ammunition",
+    "subcategory": "Munições",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Um tanque de combustível para lança-chamas. Dura uma cena.",
+    "properties": {
+      "ammunitionType": "fuel",
+      "compatibleWeapons": [
+        "lanca-chamas"
+      ],
+      "duration": "scene"
+    },
+    "pending": []
+  },
+  {
+    "id": "flechas",
+    "name": "Flechas",
+    "section": "ammunition",
+    "subcategory": "Munições",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Usadas em arcos e bestas, flechas podem ser reaproveitadas após cada combate. Por isso, um pacote de flechas dura uma missão inteira.",
+    "properties": {
+      "ammunitionType": "arrows",
+      "compatibleWeapons": [
+        "arco",
+        "arco-composto",
+        "balestra",
+        "besta"
+      ],
+      "duration": "mission"
+    },
+    "pending": []
+  },
+  {
+    "id": "foguete",
+    "name": "Foguete",
+    "section": "ammunition",
+    "subcategory": "Munições",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Disparado por bazucas. Ao contrário de outras munições, cada foguete dura um único disparo, não uma cena. Para fazer vários ataques, você precisará carregar vários foguetes.",
+    "properties": {
+      "ammunitionType": "rocket",
+      "compatibleWeapons": [
+        "bazuca"
+      ],
+      "duration": "single-shot"
+    },
+    "pending": []
+  },
+  {
+    "id": "escudo",
+    "name": "Escudo",
+    "section": "protection",
+    "subcategory": "Proteções",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Um escudo medieval ou moderno, como aqueles usados por tropas de choque. Para efeitos de proficiência, conta como proteção pesada. Precisa ser empunhado em uma mão e fornece Defesa +2.",
+    "properties": {
+      "protectionType": "heavy",
+      "defenseBonus": 2,
+      "requiresGrip": true,
+      "resistances": {},
+      "loadPenalty": 0
+    },
+    "pending": []
+  },
+  {
+    "id": "protecao-leve",
+    "name": "Proteção Leve",
+    "section": "protection",
+    "subcategory": "Proteções",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Jaqueta de couro pesada ou um colete de kevlar. Essa proteção é tipicamente usada por seguranças e policiais.",
+    "properties": {
+      "protectionType": "light",
+      "defenseBonus": 5,
+      "requiresGrip": false,
+      "resistances": {},
+      "loadPenalty": 0
+    },
+    "pending": []
+  },
+  {
+    "id": "protecao-pesada",
+    "name": "Proteção Pesada",
+    "section": "protection",
+    "subcategory": "Proteções",
+    "equipmentCategory": "II",
+    "spaces": 5,
+    "summary": "Equipamento usado por forças especiais da polícia e pelo exército. Consiste de capacete, ombreiras, joelheiras e caneleiras, além de um colete com várias camadas de kevlar. Fornece resistência a balístico, corte, impacto e perfuração 2. No entanto, por ser desconfortável e volumosa, impõe –5 em testes de perícias que sofrem penalidade de carga.",
+    "properties": {
+      "protectionType": "heavy",
+      "defenseBonus": 10,
+      "requiresGrip": false,
+      "resistances": {
+        "ballistic": 2,
+        "cut": 2,
+        "impact": 2,
+        "piercing": 2
+      },
+      "loadPenalty": -5
+    },
+    "pending": []
+  },
+  {
+    "id": "algemas",
+    "name": "Algemas",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Um par de algemas de aço. Para prender uma pessoa que não esteja indefesa você precisa empunhar a algema, agarrar a pessoa e então vencer um novo teste de agarrar contra ela. Você pode prender os dois pulsos da pessoa (–5 em testes que exijam o uso das mãos, impede conjuração) ou um dos pulsos dela em um objeto imóvel adjacente, caso haja, para impedir que ela se mova. Escapar das algemas exige um teste de Acrobacia contra DT 30 (ou ter as chaves...).",
+    "properties": {
+      "itemType": "operational"
+    },
+    "pending": []
+  },
+  {
+    "id": "amarras-de-elemento",
+    "name": "Amarras de (Elemento)",
+    "section": "general",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Cordas ou correntes feitas de um elemento Paranormal específico. As amarras são preparadas para imobilizar criaturas do Outro Lado que sejam vulneráveis ao elemento que as compõem e podem ser usadas de duas formas.\n\nArmadilha. Você gasta as amarras, uma ação completa e 2 PE e prepara uma armadilha de 3x3m. Uma criatura que atravesse o espaço pela primeira vez em seu turno precisa fazer um teste de de Reflexos (DT Int); se falhar, fica imóvel até o final da cena. Mesmo se passar, considera o espaço ocupado pela armadilha como terreno difícil.\n\nLaçar. Você gasta uma ação padrão e 1 PE e escolhe uma criatura em alcance curto. Se falhar num teste de Vontade (DT Agi), a criatura fica paralisada até o início de seu próximo turno, quando pode repetir o teste. Manter a criatura enlaçada requer o gasto de 1 PE por rodada.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": null
+    },
+    "pending": []
+  },
+  {
+    "id": "arpeu",
+    "name": "Arpéu",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Um gancho de aço amarrado na ponta de uma corda para se fixar em muros, janelas, parapeitos de prédios... Prender um arpéu exige um teste de Pontaria (DT 15). Subir um muro com a ajuda de uma corda fornece +5 no teste de Atletismo.",
+    "properties": {
+      "itemType": "operational"
+    },
+    "pending": []
+  },
+  {
+    "id": "bandoleira",
+    "name": "Bandoleira",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Um cinto com bolsos e alças. Uma vez por rodada, você pode sacar ou guardar um item em seu inventário como uma ação livre.",
+    "properties": {
+      "itemType": "operational"
+    },
+    "pending": []
+  },
+  {
+    "id": "binoculos",
+    "name": "Binóculos",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Estes binóculos militares fornecem +5 em testes de Percepção para observar coisas distantes.",
+    "properties": {
+      "itemType": "operational"
+    },
+    "pending": []
+  },
+  {
+    "id": "bloqueador-de-sinal",
+    "name": "Bloqueador de Sinal",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Este dispositivo compacto emite ondas que “poluem” a frequência de rádio usada por celulares, impedindo que qualquer aparelho desse tipo em alcance médio se conecte.",
+    "properties": {
+      "itemType": "operational"
+    },
+    "pending": []
+  },
+  {
+    "id": "camera-de-aura-paranormal",
+    "name": "Câmera de Aura Paranormal",
+    "section": "general",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Esta câmera amaldiçoada com Energia possui sigilos de Conhecimento para capturar auras paranormais. Tirar uma foto gasta uma ação padrão e 1 PE. As fotos são instantâneas e revelam a presença de auras paranormais em pessoas e objetos. As auras são da cor associada ao elemento.",
+    "properties": {
+      "itemType": "paranormal"
+    },
+    "pending": []
+  },
+  {
+    "id": "cicatrizante",
+    "name": "Cicatrizante",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Um spray contendo um remédio com potente efeito cicatrizante. Você pode gastar uma ação padrão e este item para curar 2d8+2 PV em você ou em um ser adjacente.",
+    "properties": {
+      "itemType": "operational",
+      "healDice": "2d8+2"
+    },
+    "pending": []
+  },
+  {
+    "id": "componentes-ritualisticos-de-elemento",
+    "name": "Componentes Ritualísticos de (Elemento)",
+    "section": "general",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Um conjunto de objetos utilizados em rituais de um elemento entre Sangue, Morte, Conhecimento ou Energia (não existem componentes ritualísticos de Medo). Componentes ritualísticos são necessários para a conjuração de rituais do elemento em questão.\n\nEnergia: eletricidade, dispositivos tecnológicos (celulares, computadores etc.), circuitos eletrônicos, fontes de calor e luz, pilhas, baterias, cabos de cobre e prata, pólvora, moedas, dados, ímãs...\n\nSangue: órgãos, carne, sangue, animais vivos (para sacrifício), navalhas, agulhas, arame farpado, correntes, metal enferrujado, fluídos corporais...\n\nMorte: ossos, dentes, cinzas, fios de cabelo, cristais pretos, relógios, galhos secos, folhas secas, plantas mortas, raízes, areia, poeira, Lodo...\n\nConhecimento: escrituras, papéis, livros, pergaminhos, pedras preciosas, ouro, cordas, tecido, cristais brancos, vidro, máscaras, instrumentos de escrita (lápis, caneta, tinta, giz etc.)...",
+    "properties": {
+      "itemType": "paranormal",
+      "element": null
+    },
+    "pending": []
+  },
+  {
+    "id": "corda",
+    "name": "Corda",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Um rolo com 10 metros de corda resistente. Possui diversas utilidades: pode ajudar a descer um buraco ou prédio (+5 em testes de Atletismo nessas situações), amarrar pessoas inconscientes etc.",
+    "properties": {
+      "itemType": "operational"
+    },
+    "pending": []
+  },
+  {
+    "id": "emissor-de-pulsos-paranormais",
+    "name": "Emissor de Pulsos Paranormais",
+    "section": "general",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Esta pequena caixa coberta de sigilos foi desenvolvida para servir como uma “isca” de criaturas paranormais. Ativar a caixa gasta uma ação completa e 1 PE. A caixa emite um pulso de um elemento definido pelo ativador, que atrai criaturas do mesmo elemento e afasta criaturas do elemento oposto. As criaturas afetadas têm direito a um teste de Vontade (DT Pre) para evitar o efeito.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": null
+    },
+    "pending": []
+  },
+  {
+    "id": "equipamento-de-sobrevivencia",
+    "name": "Equipamento de Sobrevivência",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "0",
+    "spaces": 2,
+    "summary": "Uma mochila com saco de dormir, panelas, GPS e outros itens úteis para sobreviver no mato. Fornece +5 em testes de Sobrevivência para acampar e orientar-se e permite que você faça esses testes sem treinamento.",
+    "properties": {
+      "itemType": "operational"
+    },
+    "pending": []
+  },
+  {
+    "id": "escuta-de-ruidos-paranormais",
+    "name": "Escuta de Ruídos Paranormais",
+    "section": "general",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Este microfone funciona como um aparato espião, com a diferença que consegue captar ruídos paranormais. Ativar a escuta gasta uma ação completa e 2 PE e faz com que ela grave ruídos por até 24 horas. Ouvir a escuta fornece +5 em testes de Ocultismo para identificar criatura.",
+    "properties": {
+      "itemType": "paranormal"
+    },
+    "pending": []
+  },
+  {
+    "id": "granada-de-atordoamento",
+    "name": "Granada de Atordoamento",
+    "section": "general",
+    "subcategory": "Explosivos",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Para usar uma granada, você precisa empunhá-la e então gastar uma ação padrão para arremessá-la em um ponto à sua escolha em alcance médio. A granada afeta um raio de 6m a partir do ponto de impacto. O efeito que ela causa varia conforme o tipo de granada.\n\nTambém chamadas de flash-bang, por criarem um estouro barulhento e luminoso. Seres na área ficam atordoados por 1 rodada (Fortitude DT Agi reduz para ofuscado e surdo por uma rodada).",
+    "properties": {
+      "itemType": "explosive",
+      "range": "medium",
+      "radiusMeters": 6,
+      "savingThrow": "Fortitude"
+    },
+    "pending": []
+  },
+  {
+    "id": "granada-de-fragmentacao",
+    "name": "Granada de Fragmentação",
+    "section": "general",
+    "subcategory": "Explosivos",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Para usar uma granada, você precisa empunhá-la e então gastar uma ação padrão para arremessá-la em um ponto à sua escolha em alcance médio. A granada afeta um raio de 6m a partir do ponto de impacto. O efeito que ela causa varia conforme o tipo de granada.\n\nEspalha fragmentos perfurantes. Seres na área sofrem 8d6 pontos de dano de perfuração (Reflexos DT Agi reduz à metade).",
+    "properties": {
+      "itemType": "explosive",
+      "range": "medium",
+      "radiusMeters": 6,
+      "damage": "8d6",
+      "damageType": "piercing",
+      "savingThrow": "Reflexos"
+    },
+    "pending": []
+  },
+  {
+    "id": "granada-de-fumaca",
+    "name": "Granada de Fumaça",
+    "section": "general",
+    "subcategory": "Explosivos",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Para usar uma granada, você precisa empunhá-la e então gastar uma ação padrão para arremessá-la em um ponto à sua escolha em alcance médio. A granada afeta um raio de 6m a partir do ponto de impacto. O efeito que ela causa varia conforme o tipo de granada.\n\nProduz uma fumaça espessa e escura. Seres na área ficam cegos e sob camuflagem total. A fumaça dura 2 rodadas.",
+    "properties": {
+      "itemType": "explosive",
+      "range": "medium",
+      "radiusMeters": 6,
+      "duration": "2 rounds"
+    },
+    "pending": []
+  },
+  {
+    "id": "granada-incendiaria",
+    "name": "Granada Incendiária",
+    "section": "general",
+    "subcategory": "Explosivos",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Para usar uma granada, você precisa empunhá-la e então gastar uma ação padrão para arremessá-la em um ponto à sua escolha em alcance médio. A granada afeta um raio de 6m a partir do ponto de impacto. O efeito que ela causa varia conforme o tipo de granada.\n\nEspalha labaredas incandescentes. Seres na área sofrem 6d6 pontos de dano de fogo e ficam em chamas (Reflexos DT Agi reduz o dano à metade e evita a condição em chamas).",
+    "properties": {
+      "itemType": "explosive",
+      "range": "medium",
+      "radiusMeters": 6,
+      "damage": "6d6",
+      "damageType": "fire",
+      "savingThrow": "Reflexos"
+    },
+    "pending": []
+  },
+  {
+    "id": "kit-de-pericia",
+    "name": "Kit de Perícia",
+    "section": "general",
+    "subcategory": "Acessórios",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Um conjunto de ferramentas necessárias para algumas perícias ou usos de perícias. Sem o kit, você sofre –5 no teste. Existe um kit de perícia para cada perícia que exige este item.",
+    "properties": {
+      "itemType": "accessory",
+      "skill": null
+    },
+    "pending": []
+  },
+  {
+    "id": "lanterna-tatica",
+    "name": "Lanterna Tática",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Ilumina lugares escuros. Além disso, você pode gastar uma ação de movimento para mirar a luz nos olhos de um ser em alcance curto. Ele fica ofuscado por 1 rodada, mas imune à lanterna pelo resto da cena.",
+    "properties": {
+      "itemType": "operational"
+    },
+    "pending": []
+  },
+  {
+    "id": "mascara-de-gas",
+    "name": "Máscara de Gás",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Uma máscara com filtro que cobre o rosto inteiro. Fornece +10 em testes de Fortitude contra efeitos que dependam de respiração.",
+    "properties": {
+      "itemType": "operational"
+    },
+    "pending": []
+  },
+  {
+    "id": "medidor-de-estabilidade-da-membrana",
+    "name": "Medidor de Estabilidade da Membrana",
+    "section": "general",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um dispositivo complexo, composto por diversos medidores — de temperatura, campo magnético, dilatação temporal... Um agente treinado em Ocultismo pode usar o medidor para avaliar o estado da Membrana em uma área, o que indica a chance de uma entidade se manifestar nela. Um ambiente com valores racionais e constantes ao longo de algumas horas dificilmente originará uma criatura ou manifestação perigosa. Porém, se as leituras apresentarem dados inexplicáveis ou com grandes variações, o lugar poderá conter uma entidade. Apesar de ser um bom indicativo, o medidor não fornece respostas definitivas, já que um ambiente com a Membrana danificada ainda pode não ter sido afetado por manifestações, assim como um lugar com a Membrana protegida por conter uma criatura poderosa vinda de outro lugar.",
+    "properties": {
+      "itemType": "paranormal"
+    },
+    "pending": []
+  },
+  {
+    "id": "mina-antipessoal",
+    "name": "Mina Antipessoal",
+    "section": "general",
+    "subcategory": "Explosivos",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Esta mina é ativada por controle remoto. Se você estiver a até alcance longo dela, pode gastar uma ação padrão para detoná-la. Ao explodir, a mina dispara centenas de bolas de aço em um cone de 6m, causando 12d6 pontos de dano de perfuração em todos os seres na área (Reflexos DT Int reduz à metade). Você define a direção do cone quando posiciona a mina no chão. Instalar a mina exige uma ação completa e um teste de Tática contra DT 15. Caso falhe, você gasta a mina, mas ela não funciona. Encontrar uma mina instalada exige um teste de Percepção (DT igual ao resultado do seu teste para instalá-la).",
+    "properties": {
+      "itemType": "explosive",
+      "range": "long",
+      "coneMeters": 6,
+      "damage": "12d6",
+      "damageType": "piercing",
+      "savingThrow": "Reflexos"
+    },
+    "pending": []
+  },
+  {
+    "id": "mochila-militar",
+    "name": "Mochila Militar",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "I",
+    "spaces": -2,
+    "summary": "Uma mochila leve e de alta qualidade. Ela não usa nenhum espaço e aumenta sua capacidade de carga em 2 espaços.",
+    "properties": {
+      "itemType": "operational",
+      "extraCapacitySpaces": 2
+    },
+    "pending": []
+  },
+  {
+    "id": "oculos-de-visao-termica",
+    "name": "Óculos de Visão Térmica",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Estes óculos eliminam a penalidade em testes por camuflagem.",
+    "properties": {
+      "itemType": "operational"
+    },
+    "pending": []
+  },
+  {
+    "id": "pe-de-cabra",
+    "name": "Pé de Cabra",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Esta barra de ferro fornece +5 em testes de Força para arrombar portas. Pode ser usada em combate como um bastão.",
+    "properties": {
+      "itemType": "operational"
+    },
+    "pending": []
+  },
+  {
+    "id": "pistola-de-dardos",
+    "name": "Pistola de Dardos",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Esta arma dispara dardos com um poderoso sonífero. Para disparar em um ser, faça um ataque à distância contra ele. Se acertá-lo, ele fica inconsciente até o fim da cena (Fortitude DT Agi reduz para desprevenida e lenta por uma rodada). A pistola vem com 2 dardos. Uma caixa adicional com 2 dardos é um item de categoria 0 que ocupa 1 espaço.",
+    "properties": {
+      "itemType": "operational",
+      "initialCharges": 2
+    },
+    "pending": []
+  },
+  {
+    "id": "pistola-sinalizadora",
+    "name": "Pistola Sinalizadora",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Esta pistola dispara um sinalizador luminoso, útil para chamar outras pessoas para sua localização. Pode ser usada uma vez como uma arma de disparo leve com alcance curto que causa 2d6 pontos de dano de fogo. A pistola vem com 2 cargas. Uma caixa adicional com 2 cargas é um item de categoria 0 que ocupa 1 espaço.",
+    "properties": {
+      "itemType": "operational",
+      "range": "short",
+      "damage": "2d6",
+      "damageType": "fire",
+      "initialCharges": 2
+    },
+    "pending": []
+  },
+  {
+    "id": "scanner-de-manifestacao-paranormal-de-elemento",
+    "name": "Scanner de Manifestação Paranormal de (Elemento)",
+    "section": "general",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Este item é composto por um dispositivo conectado a pequenos objetos amaldiçoados de uma entidade específica e adornado com uma série de sigilos. Ativar o scanner é uma ação padrão. Quando ativado, o scanner consome 1 PE por rodada do usuário, que sempre sabe a direção de todas as manifestações paranormais ativas (rituais, criaturas, itens amaldiçoados etc.) do elemento escolhido em alcance longo. Se o elemento principal de uma criatura for outro, mas ela tiver como complemento o elemento escolhido do scanner, também será detectada.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": null,
+      "range": "long"
+    },
+    "pending": []
+  },
+  {
+    "id": "soqueira",
+    "name": "Soqueira",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "0",
+    "spaces": 1,
+    "summary": "Esta peça de metal e usada entre os dedos e permite socos mais perigosos — fornece +1 em rolagens de dano desarmado. Uma soqueira pode receber modificações e maldições de armas corpo a corpo e aplica os efeitos delas em seus ataques desarmados.",
+    "properties": {
+      "itemType": "operational",
+      "unarmedDamageBonus": 1
+    },
+    "pending": []
+  },
+  {
+    "id": "spray-de-pimenta",
+    "name": "Spray de Pimenta",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Este spray dispara um composto químico que causa dor e lacrimejo. Você pode gastar uma ação padrão para atingir um ser adjacente. O ser fica cego por 1d4 rodadas (Fortitude DT Agi evita). A carga do spray dura dois usos.",
+    "properties": {
+      "itemType": "operational",
+      "range": "adjacent",
+      "uses": 2,
+      "savingThrow": "Fortitude"
+    },
+    "pending": []
+  },
+  {
+    "id": "taser",
+    "name": "Taser",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Um dispositivo de eletrochoque capaz de atordoar ou até incapacitar um alvo. Você pode gastar uma ação padrão para atingir um ser adjacente. O alvo sofre 1d6 pontos de dano de eletricidade e fica atordoado por uma rodada (Fortitude DT Agi evita). A bateria do taser dura dois usos.",
+    "properties": {
+      "itemType": "operational",
+      "range": "adjacent",
+      "damage": "1d6",
+      "damageType": "electricity",
+      "uses": 2,
+      "savingThrow": "Fortitude"
+    },
+    "pending": []
+  },
+  {
+    "id": "traje-hazmat",
+    "name": "Traje Hazmat",
+    "section": "general",
+    "subcategory": "Itens Operacionais",
+    "equipmentCategory": "I",
+    "spaces": 2,
+    "summary": "Uma roupa impermeável e que cobre o corpo inteiro, usada para impedir o contato do usuário com materiais tóxicos. Fornece +5 em testes de resistência contra efeitos ambientais e resistência a químico 10.",
+    "properties": {
+      "itemType": "operational",
+      "resistances": {
+        "chemical": 10
+      }
+    },
+    "pending": []
+  },
+  {
+    "id": "utensilio",
+    "name": "Utensílio",
+    "section": "general",
+    "subcategory": "Acessórios",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Um item comum que tenha uma utilidade específica, como um canivete, uma lupa, um smartphone ou um notebook. Um utensílio concede +2 em um teste de uma perícia a sua escolha (exceto Luta e Pontaria), definida quando o item é adquirido. Por exemplo, um smartphone pode ser usado para acessar a internet e fornecer bônus em Ciências, enquanto um notebook pode ser preparado para invadir sistemas e fornecer bônus em Tecnologia. Você pode inventar itens menos realistas, como um “detector de mentiras portátil” que fornece +2 em Intuição, mas o mestre tem a palavra final se o utensílio é apropriado ou não. Utensílios sempre ocupam 1 espaço e precisam ser empunhados para que o bônus seja aplicado.",
+    "properties": {
+      "itemType": "accessory",
+      "skill": null,
+      "skillBonus": 2
+    },
+    "pending": []
+  },
+  {
+    "id": "vestimenta",
+    "name": "Vestimenta",
+    "section": "general",
+    "subcategory": "Acessórios",
+    "equipmentCategory": "I",
+    "spaces": 1,
+    "summary": "Uma peça de vestuário que fornece um bônus em uma perícia específica (exceto Luta ou Pontaria). Por exemplo, um par de botas militares pode fornecer +2 em Atletismo, enquanto um terno ou vestido elegante pode fornecer +2 em Diplomacia. Assim como utensílios, o benefício de cada vestimenta deve ser aprovado pelo mestre. Você pode receber os bônus de no máximo duas vestimentas ao mesmo tempo. Vestir ou despir uma vestimenta é uma ação completa.",
+    "properties": {
+      "itemType": "accessory",
+      "skill": null,
+      "skillBonus": 2
+    },
+    "pending": []
+  },
+  {
+    "id": "amarras-mortais",
+    "name": "Amarras Mortais",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um par de correntes de ferro negro que se enrolam nos antebraços do usuário como um bracelete. Uma vez por rodada, você pode gastar uma ação padrão e 2 PE para usar a manobra agarrar contra um alvo Grande ou menor em alcance curto, recebendo +10 em seu teste oposto. Você também pode usar uma ação de movimento para puxar um alvo agarrado para perto, deixando-o adjacente.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "death",
+      "range": "short"
+    },
+    "pending": [],
+    "element": "death"
+  },
+  {
+    "id": "aneis-do-elo-mental",
+    "name": "Anéis do Elo Mental",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um par de anéis dourados, cada um contendo um dos símbolos do ritual Ligação Telepática. Os anéis devem ser usados por duas pessoas por 24h para serem ativados. Após esse período, os dois são conectados por um ritual de Invadir Mente (ligação telepática) que dura enquanto estiverem usando os anéis. Enquanto a ligação estiver ativa, as duas pessoas fazem testes de Vontade usando a melhor quantidade de dados e bônus entre as duas. Porém, qualquer dano mental sofrido por uma delas será sofrido pela outra (ou seja, se numa rodada ambas sofrerem 10 pontos de dano mental, cada uma irá perder 20 pontos de sanidade) e qualquer condição mental ou de medo que afetar uma delas automaticamente afetará a outra.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "knowledge"
+    },
+    "pending": [],
+    "element": "knowledge"
+  },
+  {
+    "id": "arcabuz-dos-moretti",
+    "name": "Arcabuz dos Moretti",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Uma arma muito antiga, reminiscente do século XV, mas que de alguma forma ainda se mantém funcionando perfeitamente, apesar das rachaduras que cercam toda a superfície do objeto e emitem uma suave luz rosada do interior de suas fissuras. Em seu cabo de madeira está gravado um selo contendo a letra M. O arcabuz é uma arma simples, de fogo e de uma mão que fornece +2 em testes de ataque. Sempre que dispara esta arma, o usuário deve rolar 1d6 junto com o teste de ataque. O resultado do d6 define qual o dano da arma nesse disparo: 1) 2d4, 2) 2d6, 3) 2d8, 4) 2d10, 5) 2d12, 6) 2d20. A arma tem alcance curto, crítico x3 e não precisa de munição.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "energy",
+      "weaponType": "firearm",
+      "proficiencyGroup": "simple",
+      "grip": "one-handed",
+      "range": "short",
+      "critical": "20/×3",
+      "damageDiceTable": {
+        "1": "2d4",
+        "2": "2d6",
+        "3": "2d8",
+        "4": "2d10",
+        "5": "2d12",
+        "6": "2d20"
+      }
+    },
+    "pending": [],
+    "element": "energy"
+  },
+  {
+    "id": "bateria-reversa",
+    "name": "Bateria Reversa",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Uma pequena bateria elétrica repleta de sigilos paranormais. Você pode gastar uma ação padrão e 2 PE para fazer a bateria absorver a carga de qualquer dispositivo eletrônico em alcance curto — celular, notebook ou mesmo um automóvel —, fazendo-o ficar automaticamente descarregado. Se a bateria estiver cheia, você pode gastar uma ação padrão para transferir a carga dela para um dispositivo eletrônico descarregado em alcance curto, que é instantaneamente reenergizado. Sempre que usa a bateria, você deve fazer um teste de Ocultismo (DT 15 + 5 por uso adicional no mesmo dia). Se falhar, ela explode, causando 12d6 pontos de dano de Energia em todos os seres a até 3 metros.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "energy",
+      "range": "short",
+      "damage": "12d6",
+      "damageType": "energy"
+    },
+    "pending": [],
+    "element": "energy"
+  },
+  {
+    "id": "casaco-de-lodo",
+    "name": "Casaco de Lodo",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um sobretudo preto fosco que tem uma cor inexplicavelmente opaca, como se absorvesse a luz completamente. Essa vestimenta é na verdade feita de Lodo ativo, protegendo o usuário contra ataques ao amortecer o impacto deles. O usuário recebe resistência a corte, impacto, Morte e perfuração 5, mas se torna vulnerável a dano balístico e de Energia.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "death",
+      "resistances": {
+        "cut": 5,
+        "impact": 5,
+        "death": 5,
+        "piercing": 5
+      },
+      "vulnerabilities": [
+        "ballistic",
+        "energy"
+      ]
+    },
+    "pending": [],
+    "element": "death"
+  },
+  {
+    "id": "coletora",
+    "name": "Coletora",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Este punhal possui a lâmina completamente negra e a empunhadura em espiral. Você pode gastar uma ação completa para apunhalar uma pessoa que esteja morrendo. Ao fazer isso, você mata o alvo e a Coletora absorve os resquícios do tempo de vida dela, armazenando 1d8 PE. O punhal pode armazenar um total de 20 PE, que você pode usar como se fossem seus desde que esteja portando a adaga a pelo menos uma semana. Enquanto portar a adaga, você é acometido por pesadelos sobre o sofrimento final de suas vítimas e sempre tem condições de descanso ruins, independentemente de onde ou como descansar.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "death",
+      "maxStoredPe": 20,
+      "peGainDice": "1d8"
+    },
+    "pending": [],
+    "element": "death"
+  },
+  {
+    "id": "coracao-pulsante",
+    "name": "Coração Pulsante",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um coração humano banhado em sangue, pulsando como se ainda estivesse dentro de um corpo. Se estiver empunhando o coração pulsante e sofrer dano, você pode gastar uma reação para espremer o item e reduzir esse dano pela metade. Sempre que usa o coração, você deve fazer um teste de Fortitude (DT 15 + 5 por uso adicional no mesmo dia). Se falhar, o item é destruído. Como o coração continua pulsando incessantemente com Sangue, qualquer compartimento em que estiver deve ser drenado uma vez por dia, caso contrário o Sangue poderá escorrer e danificar outros objetos com os quais entrar em contato.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "blood"
+    },
+    "pending": [],
+    "element": "blood"
+  },
+  {
+    "id": "coroa-de-espinhos",
+    "name": "Coroa de Espinhos",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Uma coroa, colar ou pulseira feita de um material que lembra os espinhos de uma roseira banhados em sangue. Uma vez por rodada, você pode usar uma reação para transformar qualquer dano mental que fosse sofrer em dano de Sangue, mas não consegue mais recuperar sanidade por descanso enquanto estiver vestindo o item. É preciso vestir o item por uma semana para ativar seus efeitos.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "blood"
+    },
+    "pending": [],
+    "element": "blood"
+  },
+  {
+    "id": "cranio-espiral",
+    "name": "Crânio Espiral",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um crânio envelhecido, apodrecido e distorcido em um formato espiral. Lodo escorre de seus olhos vazios, como lágrimas negras. Uma vez por rodada, se estiver empunhando o crânio, você pode gastar uma ação livre para ativá-lo. Quando faz isso, você recebe uma ação padrão adicional na rodada. Sempre que usa o crânio, você deve fazer um teste de Vontade (DT 15 + 5 por uso adicional no mesmo dia). Se falhar, você recebe os benefícios do item, mas envelhece 1d4 anos e não pode mais usá-lo nesse dia.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "death",
+      "agingDice": "1d4"
+    },
+    "pending": [],
+    "element": "death"
+  },
+  {
+    "id": "dedo-decepado",
+    "name": "Dedo Decepado",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Este item grotesco é um dedo decepado e seco de alguém com alto nível de exposição paranormal. Você recebe um poder paranormal que o dono do dedo possuía. O elemento do poder define o elemento da maldição. Sempre que usar as ações dormir ou relaxar em um interlúdio, role 1d4. Em um resultado 1, você é assombrado por memórias do dono do dedo e não recupera nenhum PV, PE ou sanidade. Além disso, ser visto usando esse item causa uma penalidade de –10 em testes de Diplomacia e pode causar reações severas de NPCs, a critério do mestre. Você precisa vestir o item por uma semana para que seu efeito comece a funcionar.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "varies"
+    },
+    "pending": [],
+    "element": "varies"
+  },
+  {
+    "id": "faixas-da-videncia",
+    "name": "Faixas da Vidência",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Uma faixa de tecido, geralmente preto, com pequenos símbolos de Morte gravados em suas bordas. O usuário é considerado cego para alvos além do alcance médio. No entanto, a faixa distorce a percepção temporal do usuário dentro do alcance, fazendo com que enxergue os eventos fora da linha do tempo. Contra efeitos em alcance médio, o usuário nunca fica desprevinido, recebe +10 em testes de resistência e recebe +10 na Defesa quando esquiva. Além disso, uma vez por cena de investigação, pode gastar 2 PE para ter um vislumbre do passado que auxilia a ação de procurar pistas, fornecendo +5 para o teste.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "death",
+      "range": "medium"
+    },
+    "pending": [],
+    "element": "death"
+  },
+  {
+    "id": "frasco-de-lodo",
+    "name": "Frasco de Lodo",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um pequeno frasco contendo lodo de Morte. Aplicar o conteúdo do frasco em um ferimento é uma ação padrão. Se aplicado em um ferimento recente (sofrido até uma rodada atrás) o lodo recupera 6d8+20 pontos de vida. Caso a ferida seja anterior à rodada passada, role um dado: em um resultado par, o lodo recupera 3d8+10 PV; em um resultado ímpar, a ferida infecciona, causando 3d8+10 pontos de dano de Morte. O frasco possui lodo para uma única ativação.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "death",
+      "healDiceRecent": "6d8+20",
+      "healDiceOld": "3d8+10",
+      "damageDiceOld": "3d8+10",
+      "damageType": "death"
+    },
+    "pending": [],
+    "element": "death"
+  },
+  {
+    "id": "frasco-de-vitalidade",
+    "name": "Frasco de Vitalidade",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Este pequeno recipiente de vidro possui uma tampa de metal gravada com um selo de Sangue. Você pode gastar 1 minuto e sofrer até 20 pontos de dano para encher o frasco com seu próprio sangue. Enquanto estiver no recipiente, seu sangue se mantém fresco. Você pode gastar uma ação padrão para beber o conteúdo do frasco e recuperar a mesma quantidade de PV que armazenou nele, mas deve passar em um teste de Fortitude (DT 20) para não ficar enjoado por uma rodada.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "blood",
+      "maxStoredHp": 20
+    },
+    "pending": [],
+    "element": "blood"
+  },
+  {
+    "id": "jaqueta-de-verissimo",
+    "name": "Jaqueta de Veríssimo",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "IV",
+    "spaces": 1,
+    "summary": "Uma jaqueta de estilo aviador feita de couro marrom com a gola forrada de pele branca. Esta vestimenta de aparência comum já foi usada por vários agentes importantes e experientes da Ordem, e presenciou inúmeras batalhas e sacrifícios. Ao longo de sua história, a jaqueta foi passada de um agente para o outro como presente ou herança diversas vezes. Você recebe resistência a dano paranormal 15. Além disso, sempre que um aliado adjacente for sofrer dano de qualquer tipo, você pode gastar uma reação e 2 PE para se tornar o alvo do dano no lugar. Este é um item único (apenas um agente pode escolhê-la) de categoria IV.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "fear",
+      "unique": true,
+      "resistances": {
+        "paranormal": 15
+      }
+    },
+    "pending": [],
+    "element": "fear"
+  },
+  {
+    "id": "lanterna-reveladora",
+    "name": "Lanterna Reveladora",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Uma lanterna dourada decorada com sigilos do Outro Lado. Ativar a lanterna gasta uma ação padrão e 1 PE. Ela fica ligada por uma cena e emite luz com as propriedades do ritual Terceiro Olho. A luz da lanterna incomoda criaturas de Sangue. Se elas foram iluminadas pela luz dela, irão atacá-lo em detrimento de quaisquer outros alvos na mesma categoria de alcance.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "knowledge"
+    },
+    "pending": [],
+    "element": "knowledge"
+  },
+  {
+    "id": "mascara-das-pessoas-nas-sombras",
+    "name": "Máscara das Pessoas nas Sombras",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Principal ferramenta e marca registrada da Seita das Máscaras, esse item quando usado por alguém que não pertence à Seita ainda carrega grande poder. O usuário recebe resistência a Conhecimento 10 e pode gastar uma ação de movimento e 2 PE para “entrar” em uma sombra adjacente e se transportar instantaneamente para outra sombra que possa ver em alcance médio. Vestir a Máscara é como assinar um acordo e pode ter consequências severas se seu portador despertar o interesse da mente única das Máscaras...",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "knowledge",
+      "range": "medium",
+      "resistances": {
+        "knowledge": 10
+      }
+    },
+    "pending": [],
+    "element": "knowledge"
+  },
+  {
+    "id": "municao-jurada",
+    "name": "Munição Jurada",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Uma bala de arma de fogo com um sigilo gravado. O usuário pode fazer um ritual de uma hora para vincular essa munição a um ser que conheça. Se usada contra esse ser, a bala fornece +10 no teste de ataque, dobra a margem de ameaça da arma e causa +6d12 pontos de dano de Conhecimento. Possuir uma munição juramentada deixa o usuário obcecado em abater seu alvo, impondo –2 em Defesa e em testes de ataque contra quaisquer outros alvos.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "knowledge",
+      "damage": "6d12",
+      "damageType": "knowledge"
+    },
+    "pending": [],
+    "element": "knowledge"
+  },
+  {
+    "id": "peitoral-da-segunda-chance",
+    "name": "Peitoral da Segunda Chance",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um dispositivo que pode ser vestido como um pequeno colete que pode ser prendido ao redor do peito, contendo uma peça central em cima do coração formada por um amontoado de partes eletrônicas seguradas por fios metálicos entrelaçados, passando por baixo dos braços e levando até um fecho na parte das costas. Se você for reduzido a 0 pontos de vida, o colete automaticamente gastará 5 PE seus para reanimá-lo com 4d10 PV através de um surto de Energia por todo o seu corpo. A reanimação falha se você não tiver PE suficiente. Cada vez que o item é ativado, existe uma chance (1 em 1d10) da descarga energética ser forte demais e matá-lo instantaneamente, transformando seu corpo e equipamento em plasma de Energia pura (exceto pelo colete).",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "energy",
+      "reviveDice": "4d10",
+      "peCost": 5
+    },
+    "pending": [],
+    "element": "energy"
+  },
+  {
+    "id": "pergaminho-da-pertinacia",
+    "name": "Pergaminho da Pertinácia",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um pergaminho amarelado e antigo. Mesmo enrolado, é possível vislumbrar sigilos dourados brilhando na parte interior. Você pode gastar uma ação padrão para encarar os sigilos do Outro Lado inscritos no pergaminho, recebendo 5 PE temporários até o fim da cena. Sempre que usa este item, você deve fazer um teste de Ocultismo (DT 15 + 5 por uso adicional no mesmo dia). Se falhar, o pergaminho se desfaz.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "knowledge",
+      "temporaryPe": 5
+    },
+    "pending": [],
+    "element": "knowledge"
+  },
+  {
+    "id": "perola-de-sangue",
+    "name": "Pérola de Sangue",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Uma esfera de aproximadamente 2cm de diâmetro, lisa e reluzente como uma pérola, mas de cor vermelho-vivo. Você pode gastar uma ação de movimento para forçar a pérola de sangue contra a sua pele e absorvê-la, recebendo uma injeção de adrenalina que fornece +5 em testes de Agilidade, Força e Vigor e testes baseados nesses atributos até o final da cena. Ao final da cena, você precisa fazer um teste de Fortitude (DT 20). Se falhar, fica fatigado até o final do dia. Se falhar por 5 ou mais, sofre uma parada cardíaca e fica morrendo. Se morrer dessa forma, você se torna uma criatura de sangue de VD similar ao seu NEX, à escolha do mestre.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "blood"
+    },
+    "pending": [],
+    "element": "blood"
+  },
+  {
+    "id": "punhos-enraivecidos",
+    "name": "Punhos Enraivecidos",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um par de soqueiras feitas de um metal vermelho vivo e gravado com vários símbolos de Sangue. Seus ataques desarmados passam a causar 1d8 pontos de dano de Sangue. Sempre que acerta um ataque desarmado, pode fazer outro ataque desarmado contra o mesmo alvo, pagando 2 PE por cada ataque já realizado no turno. Ou seja, pode fazer o primeiro ataque extra gastando 2 PE, um segundo ataque extra gastando mais 4 PE e assim por diante, até errar um ataque ou não ter mais pontos de esforço.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "blood",
+      "unarmedDamage": "1d8",
+      "damageType": "blood"
+    },
+    "pending": [],
+    "element": "blood"
+  },
+  {
+    "id": "relogio-de-arnaldo",
+    "name": "Relógio de Arnaldo",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um relógio de ouro, meio manchado e com um aspecto levemente queimado no exterior. Ao abrir, é possível enxergar a foto de um homem de barba e óculos ao lado de uma criança simpática, também segurando um relógio de ouro. Uma vez por rodada, você pode gastar 1 PE para rolar novamente qualquer dado com o resultado 1. O custo para usar o relógio aumenta em +1 para cada vez que for ativado no mesmo dia.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "energy"
+    },
+    "pending": [],
+    "element": "energy"
+  },
+  {
+    "id": "selos-paranormais",
+    "name": "Selos Paranormais",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um conjunto de sigilos gravados em um objeto pequeno, como um pergaminho, moeda, pedra preciosa, osso humano... Cada selo contém um ritual. Para ativar um selo, você deve empunhá-lo e ler os sigilos em voz alta. Isso exige uma ação padrão ou a ação necessária para conjurar o ritual, o que for maior. Você também deve conhecer o ritual inscrito nele ou passar em um teste de Ocultismo (DT 20 + custo em PE do ritual).\n\nQuando o selo é ativado, o ritual é conjurado e o selo se desfaz em cinzas. Você sofre os efeitos das regras “O Custo do Paranormal” e “Invocando o Medo”, caso aplicáveis, e toma quaisquer decisões exigidas pelo ritual, como se o tivesse conjurado você mesmo. Caso conheça o ritual, você pode aplicar quaisquer habilidades que possua que se aplicariam aos seus próprios rituais, e pode usar versões avançadas dele, pagando o custo adicional em pontos de esforço (e apenas o custo adicional). Você não precisa de componentes ritualísticos para ativar um selo, o que o torna um objeto bastante útil para ocultistas em certas situações.\n\nA categoria de um selo é igual ao círculo do ritual contido nele: categoria I para rituais de 1º círculo, categoria II para rituais de 2º círculo, e assim por diante.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "varies"
+    },
+    "pending": [],
+    "element": "varies"
+  },
+  {
+    "id": "seringa-de-transfiguracao",
+    "name": "Seringa de Transfiguração",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Esta seringa é feita de um material estranho e de aparência orgânica, cheio de veias pulsantes. Você pode gastar uma ação padrão para sugar o sangue de um alvo adjacente e encher a seringa (se o alvo não for voluntário, você precisa acertá-lo com um ataque corpo a corpo). Se houver sangue na seringa, você pode gastar uma ação padrão para injetá-lo em qualquer outra pessoa adjacente, que terá sua aparência transfigurada para a do dono do sangue, como se estivesse sob efeito do ritual Distorcer Aparência, com duração aumentada para um dia. Quando o efeito acabar, o alvo deve rolar 1d6. Em um resultado 1, o processo de voltar à sua aparência é especialmente traumático, danificando seus músculos e órgãos e fazendo com que ele perca 1 PV permanentemente.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "blood",
+      "range": "adjacent"
+    },
+    "pending": [],
+    "element": "blood"
+  },
+  {
+    "id": "talisma-da-sorte",
+    "name": "Talismã da Sorte",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Uma figa, moeda, pé de coelho ou qualquer outro badulaque modificado por um ritual. Sempre que você estiver vestindo o talismã e sofrer dano, pode gastar uma reação e 3 PE para rolar 1d4. Em um resultado 2 ou 3, você evita completamente o dano. Em um resultado 4, você evita o dano, mas o talismã queima e vira cinzas. Por fim, em um resultado 1, a sorte se reverte em azar: em vez de evitar o dano, você sofre o dobro do dano que sofreria e o talismã queima e vira cinzas.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "energy",
+      "peCost": 3
+    },
+    "pending": [],
+    "element": "energy"
+  },
+  {
+    "id": "teclado-de-conexao-neural",
+    "name": "Teclado de Conexão Neural",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um teclado USB coberto de glifos de Energia. Sempre que você plugar o teclado a um computador (uma ação de movimento), o item irá gerar ondas eletromagnéticas que enviam os sinais do sistema diretamente para as sinapses de seu cérebro, efetivamente conectando a sua mente com a máquina. Você pode usar o computador sem nenhum impedimento tecnológico ou de idioma, recebe +10 em testes para hackear e gasta metade do tempo normal para localizar arquivos. Porém, devido ao estresse que seu cérebro sofre por se conectar diretamente a um sistema digital, você sofre 1d6 pontos de dano mental por rodada que usar o teclado.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "energy",
+      "mentalDamage": "1d6"
+    },
+    "pending": [],
+    "element": "energy"
+  },
+  {
+    "id": "tela-do-pesadelo",
+    "name": "Tela do Pesadelo",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Este dispositivo com tela (celular, tablet, TV...) contém diversos sigilos minúsculos em suas bordas. Você pode gastar uma ação padrão e 2 PE para ativar a tela. A próxima pessoa que tocá-la verá uma imagem horrível saindo da tela e avançando contra ela. A imagem é apenas uma ilusão, mas os traumas que ela causa são reais! A pessoa deve fazer um teste de Vontade (DT determinada pelo usuário da tela +5). Se falhar, fica atordoada, sofre 4d6 pontos de dano mental e precisa repetir o teste na próxima rodada. O efeito continua até a pessoa passar no teste ou enlouquecer (ou outra pessoa destruir a tela). Uma vez que gere esse efeito, a tela fica inerte até você ativá-la novamente.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "energy",
+      "mentalDamage": "4d6",
+      "peCost": 2
+    },
+    "pending": [],
+    "element": "energy"
+  },
+  {
+    "id": "veiculo-energizado",
+    "name": "Veículo Energizado",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "O motor deste veículo foi modificado paranormalmente para não precisar de combustível. Além disso, um motorista pode gastar uma reação e fazer um teste de Pilotagem (DT 25) para fazer o carro e seus ocupantes assumirem uma forma de energia pura por um instante, suficiente para evitar colidir com um objeto, atravessando-o como se fossem incorpóreos.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "energy"
+    },
+    "pending": [],
+    "element": "energy"
+  },
+  {
+    "id": "vislumbre-do-fim",
+    "name": "Vislumbre do Fim",
+    "section": "cursed-special",
+    "subcategory": "Itens Paranormais",
+    "equipmentCategory": "II",
+    "spaces": 1,
+    "summary": "Um par de óculos escuros repleto de símbolos e espirais em sua armação metálica. Você pode gastar uma ação de movimento para se concentrar em um ser que esteja vendo e obter informações sobre a morte dele. Em pessoas comuns, essa informação se traduz em um contador de tempo, que pode se alterar conforme as ações de um marcado modificam seu futuro. Em Marcados ou criaturas, essas informações se traduzem na informação de qual é o pior valor de resistência do alvo (entre Fortitude, Reflexos ou Vontade) e de quaisquer vulnerabilidades que o alvo possua.",
+    "properties": {
+      "itemType": "paranormal",
+      "element": "death"
+    },
+    "pending": [],
+    "element": "death"
   }
 ]

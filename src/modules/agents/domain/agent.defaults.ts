@@ -71,7 +71,7 @@ export interface AgentCreationDefaults {
 }
 
 function createSkills(): AgentSkill[] {
-  return SKILL_IDS.map((id) => ({ id, training: 'untrained' }))
+  return SKILL_IDS.map((id) => ({ id, training: 'untrained', otherBonus: 0 }))
 }
 
 function resource(value: number) {

@@ -1,8 +1,9 @@
-import { defineConfig } from 'vitest/config'
+import { mergeConfig, defineConfig } from 'vitest/config'
+import viteConfig from './vite.config.ts'
 
-export default defineConfig({
+export default mergeConfig(viteConfig, defineConfig({
   test: {
     environment: 'node',
-    include: ['tests/firestore.rules.spec.ts'],
+    include: ['tests/firestore.skill-sets.rules.spec.ts'],
   },
-})
+}))

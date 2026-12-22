@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import {
   SKILL_DEFINITIONS,
   type Agent,
@@ -16,7 +16,6 @@ import {
   calculateCombatReactions,
   rollAttackDamage,
 } from '@/modules/agents/domain/combat.calculations'
-import type { CombatDamageResult } from '@/modules/agents/domain/combat.calculations'
 import { calculateDefense } from '@/modules/agents/domain/inventory.calculations'
 import {
   DAMAGE_TYPES,
@@ -26,6 +25,8 @@ import {
 import type { AgentCombatAction } from '@/modules/agents/domain/agent-content.types'
 import BaseButton from '@/shared/components/ui/BaseButton.vue'
 import BaseModal from '@/shared/components/ui/BaseModal.vue'
+import RollResultToast from './RollResultToast.vue'
+import { getAttackRangeLabel, getDamageTypeLabel, getSkillLabel } from '@/modules/agents/domain/presentation'
 
 const props = defineProps<{ agent: Agent }>()
 const emit = defineEmits<{
@@ -75,10 +76,14 @@ const subtypeLabels: Record<(typeof PARANORMAL_SUBTYPES)[number], string> = {
 const modalOpen = ref(false)
 const editingId = ref<string | null>(null)
 const error = ref('')
-const result = ref('')
-const lastRoll = ref<{ actionId: string; damage: CombatDamageResult; multiplier: number } | null>(
-  null,
-)
+const rollToast = ref<{
+  title: string
+  label: string
+  expression: string
+  detail: string
+  total: number
+} | null>(null)
+let rollToastTimeout: ReturnType<typeof setTimeout> | undefined
 const form = ref<AgentCombatAction>(blankAction())
 const defense = computed(() => calculateDefense(props.agent, props.agent.inventory))
 const reactions = computed(() => calculateCombatReactions(props.agent))
@@ -134,47 +139,57 @@ function updateCombat(field: 'defenseBonus' | 'defensePenalty', value: number) {
 }
 function roll(action: AgentCombatAction, critical: boolean) {
   const rolled = rollAttackDamage(action, props.agent, critical)
-  lastRoll.value = {
-    actionId: action.id,
-    damage: rolled,
-    multiplier: critical ? action.multiplier : 1,
+  if (rollToastTimeout) clearTimeout(rollToastTimeout)
+  const rolledExpression = rolled.components
+    .map((component) => {
+      const dice = component.diceGroups.map((group, index) => {
+        const match = group.expression.match(/^([+-]?)(?:\d*)d(\d+)$/i)
+        if (!match) return group.expression
+        const sign = match[1] === '-' ? '-' : index === 0 ? '' : '+'
+        return `${sign}${group.rolls.length}d${match[2]}`
+      })
+      if (component.modifier !== 0)
+        dice.push(`${component.modifier > 0 ? '+' : ''}${component.modifier}`)
+      if (component.attributeModifier !== 0)
+        dice.push(`${component.attributeModifier > 0 ? '+' : ''}${component.attributeModifier}`)
+      return dice.join('') || '0'
+    })
+    .join(' · ')
+  rollToast.value = {
+    title: action.name,
+    label: critical ? 'Dano crítico' : 'Dano',
+    expression: rolledExpression,
+    detail: rolled.components
+      .map((component) => {
+        const dice = component.diceGroups
+          .map((group, index) => {
+            const match = group.expression.match(/^([+-]?)(?:\d*)d(\d+)$/i)
+            if (!match) return `${group.expression}=[${group.rolls.join(', ')}]`
+            const sign = match[1] === '-' ? '-' : index === 0 ? '' : '+'
+            return `${sign}${group.rolls.length}d${match[2]}=[${group.rolls.join(', ')}]`
+          })
+          .join(' ')
+        const attribute = component.attributeModifier
+          ? ` + ${action.damageAttribute ? attributeLabels[action.damageAttribute] : 'Atributo'} ${component.attributeModifier}`
+          : ''
+        return `${dice || 'sem dados'}${attribute} (${component.type}) = ${component.total}`
+      })
+      .join(' · '),
+    total: rolled.total,
   }
-  result.value = `${action.name}: ${rolled.total} (${rolled.components.map((part) => `${part.total} ${part.type}`).join(' + ')})${critical ? ' — crítico' : ''}`
+  rollToastTimeout = setTimeout(() => {
+    rollToast.value = null
+    rollToastTimeout = undefined
+  }, 5000)
 }
-function damageTooltip(action: AgentCombatAction): string {
-  const damage = lastRoll.value?.damage
-  if (!damage || lastRoll.value?.actionId !== action.id) return ''
-  const attributeLabel = action.damageAttribute
-    ? (
-        {
-          strength: 'FOR',
-          agility: 'AGI',
-          intellect: 'INT',
-          presence: 'PRE',
-          vigor: 'VIG',
-        } as const
-      )[action.damageAttribute]
-    : ''
-  const components = damage.components.map((component, index) => {
-    const label = index === 0 ? action.name : `Dano adicional ${index}`
-    const dice = component.diceGroups
-      .map((group) => `${group.expression}=[${group.rolls.join(',')}]`)
-      .join(' ')
-    const fixed =
-      component.modifier !== 0
-        ? `modificador fixo ${component.modifier > 0 ? '+' : ''}${component.modifier}`
-        : ''
-    const attribute =
-      index === 0 && attributeLabel
-        ? `${attributeLabel} ${component.attributeModifier > 0 ? '+' : ''}${component.attributeModifier}`
-        : ''
-    const critical =
-      index === 0 && damage.critical ? ` | ${action.critical}/×${action.multiplier}` : ''
-    const fixedDetails = [attribute, fixed].filter(Boolean).join('; ')
-    return `${label}: (${component.expression} - ${component.type})${critical}; dados ${dice || 'sem dados'}${fixedDetails ? `; ${fixedDetails}` : ''} = ${component.total}`
-  })
-  return `${components.join(' · ')} | Total: ${damage.total}`
+function dismissRollToast() {
+  if (rollToastTimeout) clearTimeout(rollToastTimeout)
+  rollToastTimeout = undefined
+  rollToast.value = null
 }
+onUnmounted(() => {
+  if (rollToastTimeout) clearTimeout(rollToastTimeout)
+})
 function addExtraDamage() {
   form.value.additionalDamages.push({ id: createOccurrenceId(), expression: '1d6', type: 'fire' })
 }
@@ -246,8 +261,18 @@ function setExtraDamageType(index: number, value: string) {
 
     <section class="grid gap-4 md:grid-cols-2">
       <div class="rounded-md border border-[var(--color-border)] bg-surface p-4">
-        <h2 class="mb-3 text-lg font-bold">Defesa</h2>
-        <p class="text-3xl font-bold text-primary">{{ defense }}</p>
+        <div class="grid grid-cols-2">
+          <div>
+            <h2 class="col-auto mb-3 text-lg font-bold">Defesa</h2>
+            <p class="text-3xl font-bold text-primary">{{ defense }}</p>
+          </div>
+          <div>
+            <h2 class="mb-3 text-lg font-bold">Esquiva</h2>
+            <p class="text-3xl font-bold text-primary">
+              {{ defense + reactions.dodge.defenseBonus }}
+            </p>
+          </div>
+        </div>
         <p class="mt-2 text-xs text-[var(--color-text-muted)]">
           10 + Agilidade {{ agent.attributes.agility }} + proteções equipadas − penalidades de
           carga.
@@ -283,12 +308,8 @@ function setExtraDamageType(index: number, value: string) {
           Uma reação por rodada. Bloqueio e Esquiva são declarados antes da rolagem inimiga.
         </p>
         <ul class="space-y-2 text-sm">
-          <li>
-            Bloqueio: Fortitude +{{ reactions.block.damageReduction }} (redução de dano).
-          </li>
-          <li>
-            Esquiva: Reflexos +{{ reactions.dodge.defenseBonus }} Defesa.
-          </li>
+          <li>Bloqueio: Fortitude +{{ reactions.block.damageReduction }} (redução de dano).</li>
+          <li>Esquiva: Reflexos +{{ reactions.dodge.defenseBonus }} Defesa.</li>
           <li>Contra-ataque: Luta +{{ reactions.counterattack.attackBonus }}.</li>
         </ul>
       </div>
@@ -299,13 +320,6 @@ function setExtraDamageType(index: number, value: string) {
         <h2 class="text-lg font-bold">Ações de combate</h2>
         <BaseButton @click="openForm()">Nova ação</BaseButton>
       </header>
-      <p
-        v-if="result"
-        role="status"
-        class="mb-3 rounded border border-primary/30 bg-primary/10 p-3 text-sm"
-      >
-        {{ result }}
-      </p>
       <p
         v-if="!agent.attacks.length"
         class="rounded border border-dashed border-[var(--color-border)] p-6 text-center text-sm text-[var(--color-text-secondary)]"
@@ -327,29 +341,19 @@ function setExtraDamageType(index: number, value: string) {
             />
             <div class="min-w-0 flex-1">
               <h3 class="font-semibold">{{ action.name }}</h3>
-              <p class="group/damage relative text-xs text-[var(--color-text-secondary)]">
-                {{ action.damage }} {{ action.damageType }} · crítico {{ action.critical }}/×{{
+              <p class="text-xs text-[var(--color-text-secondary)]">
+                {{ action.damage }} {{ getDamageTypeLabel(action.damageType) }} · crítico {{ action.critical }}/×{{
                   action.multiplier
                 }}
-                · {{ action.range
-                }}<span
-                  v-if="lastRoll?.actionId === action.id"
-                  tabindex="0"
-                  :aria-describedby="`damage-tooltip-${action.id}`"
-                  :aria-label="`Último dano rolado: ${lastRoll.damage.total}. Focalize para ver cada dado.`"
-                  class="ml-1 cursor-help font-semibold text-primary"
-                  >{{ lastRoll.damage.total
-                  }}<span
-                    :id="`damage-tooltip-${action.id}`"
-                    role="tooltip"
-                    class="invisible absolute left-0 top-full z-20 mt-2 w-max max-w-[min(90vw,32rem)] whitespace-pre-wrap rounded border border-[var(--color-border)] bg-[#202020] p-3 text-left text-white shadow-lg group-hover/damage:visible group-focus-within/damage:visible"
-                    >{{ damageTooltip(action) }}</span
-                  ></span
-                >
+                · {{ getAttackRangeLabel(action.range) }}
+                <span v-if="action.damageAttribute">
+                  · +{{ agent.attributes[action.damageAttribute] }}
+                  {{ attributeLabels[action.damageAttribute] }} no dano
+                </span>
               </p>
               <p class="mt-1 text-xs">
                 Ataque {{ calculateAttackBonus(action, agent) >= 0 ? '+' : ''
-                }}{{ calculateAttackBonus(action, agent) }} ({{ action.skill }})
+                }}{{ calculateAttackBonus(action, agent) }} ({{ getSkillLabel(action.skill) }})
               </p>
             </div>
           </div>
@@ -509,6 +513,15 @@ function setExtraDamageType(index: number, value: string) {
         </div>
       </form>
     </BaseModal>
+    <RollResultToast
+      v-if="rollToast"
+      :title="rollToast.title"
+      :label="rollToast.label"
+      :expression="rollToast.expression"
+      :detail="rollToast.detail"
+      :total="rollToast.total"
+      @dismiss="dismissRollToast"
+    />
   </div>
 </template>
 <style scoped>

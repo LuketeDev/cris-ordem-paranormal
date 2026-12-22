@@ -279,6 +279,7 @@ function normalizeAgentImportData(parsed: unknown): AgentFunctionalData {
     skills: cleanList(parsed.skills === undefined ? creationDefaults.skills : parsed.skills, [
       'id',
       'training',
+      'otherBonus',
     ]),
     resources: withDefaults(parsed.resources, automaticResources, [
       'hitPoints',

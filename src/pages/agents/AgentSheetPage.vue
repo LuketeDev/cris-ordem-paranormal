@@ -180,6 +180,11 @@ function changeSkill(skillId: SkillId, training: SkillTraining): void {
   ) })
 }
 
+function changeSkillOtherBonus(skillId: SkillId, otherBonus: number): void {
+  if (!draft.value || !Number.isInteger(otherBonus)) return
+  setDraft({ skills: draft.value.skills.map((skill) => skill.id === skillId ? { ...skill, otherBonus } : skill) })
+}
+
 function changeResources(resources: Agent['resources']): void {
   setDraft({ resources })
 }
@@ -334,6 +339,7 @@ onUnmounted(releasePortraitUrl)
         :agent="draft"
         @attributes="changeAttributes"
         @skill="changeSkill"
+        @other-bonus="changeSkillOtherBonus"
       />
       <CombatTab
         v-else-if="activeTab === 'combat'"

@@ -1,0 +1,288 @@
+[
+  {
+    "id": "extended",
+    "name": "Alongada",
+    "type": "improvement",
+    "description": "Com um cano mais longo, que aumenta a precisão dos disparos, a arma fornece +2 nos testes de ataque.",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "weaponSubtype": "firearm",
+      "attackBonus": 2
+    },
+    "pending": []
+  },
+  {
+    "id": "heavy-caliber",
+    "name": "Calibre Grosso",
+    "type": "improvement",
+    "description": "A arma é modificada para disparar munição de maior calibre, aumentando seu dano em mais um dado do mesmo tipo. Por exemplo, um revolver de calibre grosso causa 3d6 pontos de dano, enquanto um fuzil de precisão causa 3d10. Armas com esta modificação precisam usar munição específica de calibre grosso. Munição de calibre grosso possui o mesmo custo em categoria de munição normal, mas não pode ser usada em armas normais.",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "weaponSubtype": "firearm",
+      "extraDamageDice": 1
+    },
+    "pending": []
+  },
+  {
+    "id": "accurate",
+    "name": "Certeira",
+    "type": "improvement",
+    "description": "Fabricada para ser mais precisa e balanceada, a arma fornece +2 nos testes de ataque.",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "attackBonus": 2
+    },
+    "pending": []
+  },
+  {
+    "id": "compensator",
+    "name": "Compensador",
+    "type": "improvement",
+    "description": "Apenas para armas automáticas. Um sistema de amortecimento reduz o coice da arma, anulando a penalidade em testes de ataque por disparar rajadas.",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "weaponSubtype": "firearm",
+      "requiresAutomatic": true,
+      "negatesBurstPenalty": true
+    },
+    "pending": []
+  },
+  {
+    "id": "cruel",
+    "name": "Cruel",
+    "type": "improvement",
+    "description": "A arma possui a lâmina especialmente afiada ou foi fabricada com materiais mais densos. Fornece +2 nas rolagens de dano.",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "damageBonus": 2
+    },
+    "pending": []
+  },
+  {
+    "id": "discrete",
+    "name": "Discreta",
+    "type": "improvement",
+    "description": "A arma possui modificações para chamar menos atenção e ocupar menos espaço. Se for uma arma de fogo, pode ser desmontável, se for um bastão pode ser retrátil e assim por diante. Fornece +5 em testes de Crime para ser ocultada (e permite que você faça esse teste mesmo que não seja treinado na perícia) e reduz o número de espaços ocupados em 1.",
+    "compatibleWith": ["weapon", "protection"],
+    "properties": {
+      "crimeConcealBonus": 5,
+      "allowsUntrainedCrime": true,
+      "spaceReduction": 1
+    },
+    "pending": []
+  },
+  {
+    "id": "dum-dum",
+    "name": "Dum Dum",
+    "type": "improvement",
+    "description": "Estas balas são feitas para se expandir durante o impacto, produzindo ferimentos terríveis. Esta modificação só pode ser aplicada em balas curtas e longas e aumenta o multiplicador de crítico em +1.",
+    "compatibleWith": ["ammunition"],
+    "properties": {
+      "allowedAmmoTypes": ["short-bullets", "long-bullets"],
+      "criticalMultiplierBonus": 1
+    },
+    "pending": []
+  },
+  {
+    "id": "explosive",
+    "name": "Explosiva",
+    "type": "improvement",
+    "description": "Estas munições possuem uma gota de mercúrio ou glicerina, que fazem a bala explodir ao atingir o alvo. Esta modificação só pode ser aplicada em balas curtas e longas e aumenta o dano causado em +2d6.",
+    "compatibleWith": ["ammunition"],
+    "properties": {
+      "allowedAmmoTypes": ["short-bullets", "long-bullets"],
+      "extraDamage": "2d6"
+    },
+    "pending": []
+  },
+  {
+    "id": "automatic-bolt",
+    "name": "Ferrolho Automático",
+    "type": "improvement",
+    "description": "O mecanismo de ação da arma é modificado para disparar várias vezes em sequência. A arma se torna automática (veja a página 59).",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "weaponSubtype": "firearm",
+      "makesAutomatic": true
+    },
+    "pending": []
+  },
+  {
+    "id": "laser-sight",
+    "name": "Mira Laser",
+    "type": "improvement",
+    "description": "Um laser interno cria um reflexo vermelho num retículo luminoso, que é visto pelo atirador e ajuda-o a realizar disparos mais letais. Aumenta a margem de ameaça em +2.",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "weaponSubtype": "firearm",
+      "threatRangeBonus": 2
+    },
+    "pending": []
+  },
+  {
+    "id": "telescopic-sight",
+    "name": "Mira Telescópica",
+    "type": "improvement",
+    "description": "A arma possui uma luneta com marcações de medidas, ideal para disparos precisos de longa distância. Aumenta o alcance da arma em uma categoria (de curto para médio, de médio para longo, de longo para extremo) e permite que a habilidade Ataque Furtivo seja usada em qualquer alcance.",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "weaponSubtype": "firearm",
+      "rangeStepBonus": 1,
+      "allowsSneakAttackAnyRange": true
+    },
+    "pending": []
+  },
+  {
+    "id": "dangerous",
+    "name": "Perigosa",
+    "type": "improvement",
+    "description": "A arma possui a lâmina afiada como uma navalha ou foi fabricada com materiais maciços. Seja como for, seus golpes possuem impacto terrível. Aumenta a margem de ameaça em +2.",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "threatRangeBonus": 2
+    },
+    "pending": []
+  },
+  {
+    "id": "silencer",
+    "name": "Silenciador",
+    "type": "improvement",
+    "description": "Um silenciador reduz em –OO a penalidade em Furtividade para se esconder no mesmo turno em que atacou com a arma de fogo.",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "weaponSubtype": "firearm",
+      "stealthPenaltyReduction": "-OO"
+    },
+    "pending": []
+  },
+  {
+    "id": "tactical",
+    "name": "Tática",
+    "type": "improvement",
+    "description": "A arma possui cabo texturizado, bandoleira e outros acessórios que facilitam seu manuseio. Você pode sacar a arma como uma ação livre.",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "freeDraw": true
+    },
+    "pending": []
+  },
+  {
+    "id": "thermal-vision",
+    "name": "Visão de Calor",
+    "type": "improvement",
+    "description": "A mira tem um sistema eletrônico que sobrepõe imagens visíveis e imagens em infravermelho, criando um contraste entre zonas frias e quentes. Ao disparar com a arma, você ignora qualquer camuflagem do alvo.",
+    "compatibleWith": ["weapon"],
+    "properties": {
+      "weaponSubtype": "firearm",
+      "ignoresConcealment": true
+    },
+    "pending": []
+  },
+  {
+    "id": "anti-bomb",
+    "name": "Antibombas",
+    "type": "improvement",
+    "description": "Quimicamente tratada para resistir ao calor e revestida de preenchimentos para amortecer estilhaços. Acompanha um capacete com viseira para proteger da luz e barulho de explosões. Fornece +5 em testes de resistência contra efeitos de área. Só pode ser aplicada em proteções pesadas.",
+    "compatibleWith": ["protection"],
+    "properties": {
+      "requiredProtectionType": "heavy",
+      "areaSavingThrowBonus": 5
+    },
+    "pending": []
+  },
+  {
+    "id": "armored",
+    "name": "Blindada",
+    "type": "improvement",
+    "description": "Reforçada com placas de aço e cerâmica costuradas dentro das camadas de kevlar. Aumenta a resistência a dano para 5 e o espaço ocupado em +1. Só pode ser aplicada em proteções pesadas.",
+    "compatibleWith": ["protection"],
+    "properties": {
+      "requiredProtectionType": "heavy",
+      "damageResistance": 5,
+      "spaceIncrease": 1
+    },
+    "pending": []
+  },
+  {
+    "id": "discrete-protection",
+    "name": "Discreta",
+    "type": "improvement",
+    "description": "Colete compacto feito com kevlar denso para reduzir o volume. Reduz o número de espaços ocupados em 1, fornece +5 em testes de Crime para ser ocultada e permite que você faça esse teste mesmo que não seja treinado na perícia. Só pode ser aplicada em proteções leves.",
+    "compatibleWith": ["protection"],
+    "properties": {
+      "requiredProtectionType": "light",
+      "spaceReduction": 1,
+      "crimeConcealBonus": 5,
+      "allowsUntrainedCrime": true,
+      "mutuallyExclusiveWith": ["reinforced"]
+    },
+    "pending": []
+  },
+  {
+    "id": "reinforced",
+    "name": "Reforçada",
+    "type": "improvement",
+    "description": "Aumenta a Defesa fornecida em +2 e o espaço ocupado em +1. Uma proteção não pode ser reforçada e discreta ao mesmo tempo.",
+    "compatibleWith": ["protection"],
+    "properties": {
+      "defenseBonus": 2,
+      "spaceIncrease": 1,
+      "mutuallyExclusiveWith": ["discrete-protection"]
+    },
+    "pending": []
+  },
+  {
+    "id": "mod-acessorio-aprimorado",
+    "name": "Aprimorado",
+    "type": "improvement",
+    "description": "O bônus em perícia concedido pelo acessório aumenta para +5. Se o item tiver função adicional, esta modificação poderá ser escolhida uma segunda vez para esta função.",
+    "compatibleWith": ["general"],
+    "properties": {
+      "accessorySubcategory": "Acessórios",
+      "skillBonus": 5,
+      "canSelectTwiceForAdditionalFunction": true
+    },
+    "pending": []
+  },
+  {
+    "id": "mod-acessorio-discreto",
+    "name": "Discreto",
+    "type": "improvement",
+    "description": "O item é miniaturizado ou disfarçado como outro item inócuo (como um relógio). Reduz o número de espaços ocupados em 1, fornece +5 em testes de Crime para ser ocultado e permite que você faça esse teste mesmo que não seja treinado na perícia.",
+    "compatibleWith": ["general"],
+    "properties": {
+      "accessorySubcategory": "Acessórios",
+      "spaceReduction": 1,
+      "crimeConcealBonus": 5,
+      "allowsUntrainedCrime": true
+    },
+    "pending": []
+  },
+  {
+    "id": "mod-acessorio-funcao-adicional",
+    "name": "Função Adicional",
+    "type": "improvement",
+    "description": "O acessório fornece +2 em uma perícia adicional à sua escolha, sujeita à aprovação do mestre.",
+    "compatibleWith": ["general"],
+    "properties": {
+      "accessorySubcategory": "Acessórios",
+      "additionalSkillBonus": 2,
+      "skill": null,
+      "requiresGmApproval": true
+    },
+    "pending": []
+  },
+  {
+    "id": "mod-acessorio-instrumental",
+    "name": "Instrumental",
+    "type": "improvement",
+    "description": "O acessório pode ser usado como um kit de perícia específico (escolhido ao aplicar esta modificação)",
+    "compatibleWith": ["general"],
+    "properties": {
+      "accessorySubcategory": "Acessórios",
+      "actsAsSkillKit": true,
+      "skill": null
+    },
+    "pending": []
+  }
+]

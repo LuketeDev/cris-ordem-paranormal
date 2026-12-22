@@ -1,7 +1,14 @@
 import itemCatalogJson from './item-catalog.json'
 
 /** Catálogo de itens. Cadastros ficam em item-catalog.json. */
-export type CatalogSection = 'weapon' | 'ammunition' | 'protection' | 'accessory' | 'explosive' | 'operational' | 'paranormal' | 'modification' | 'cursed-modification' | 'cursed-special'
+export type CatalogSection =
+  | 'weapon'
+  | 'ammunition'
+  | 'protection'
+  | 'general'
+  | 'modification'
+  | 'cursed-modification'
+  | 'cursed-special'
 export type CatalogElement = 'knowledge' | 'energy' | 'death' | 'blood' | 'fear' | 'varia'
 
 export interface ItemCatalogEntry {
@@ -19,24 +26,28 @@ export interface ItemCatalogEntry {
 }
 
 export const ITEM_CATALOG: readonly ItemCatalogEntry[] = Object.freeze(
-  itemCatalogJson as ItemCatalogEntry[],
+  itemCatalogJson as unknown as ItemCatalogEntry[],
 )
 
-export const ITEM_CATALOG_SECTIONS: readonly { id: CatalogSection; label: string }[] = Object.freeze([
-  { id: 'weapon', label: 'Armas' },
-  { id: 'ammunition', label: 'Munições' },
-  { id: 'protection', label: 'Proteções' },
-  { id: 'accessory', label: 'Acessórios' },
-  { id: 'explosive', label: 'Explosivos' },
-  { id: 'operational', label: 'Itens operacionais' },
-  { id: 'paranormal', label: 'Itens paranormais' },
-  { id: 'modification', label: 'Modificações' },
-  { id: 'cursed-modification', label: 'Maldições' },
-  { id: 'cursed-special', label: 'Itens amaldiçoados especiais' },
-])
+export const ITEM_CATALOG_SECTIONS: readonly { id: CatalogSection; label: string }[] =
+  Object.freeze([
+    { id: 'weapon', label: 'Armas' },
+    { id: 'ammunition', label: 'Munições' },
+    { id: 'protection', label: 'Proteções' },
+    { id: 'general', label: 'Geral' },
+    { id: 'modification', label: 'Modificações' },
+    { id: 'cursed-modification', label: 'Maldições' },
+    { id: 'cursed-special', label: 'Itens amaldiçoados especiais' },
+  ])
 
 export function searchCatalog(section: CatalogSection, query = ''): ItemCatalogEntry[] {
   const needle = query.trim().toLocaleLowerCase('pt-BR')
-  return ITEM_CATALOG.filter((item) => item.section === section
-    && (!needle || `${item.name} ${item.subcategory} ${item.summary}`.toLocaleLowerCase('pt-BR').includes(needle)))
+  return ITEM_CATALOG.filter(
+    (item) =>
+      item.section === section &&
+      (!needle ||
+        `${item.name} ${item.subcategory} ${item.summary}`
+          .toLocaleLowerCase('pt-BR')
+          .includes(needle)),
+  )
 }

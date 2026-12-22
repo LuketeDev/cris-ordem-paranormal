@@ -27,7 +27,13 @@ export interface AdditionalDamage {
   paranormalSubtype?: ParanormalSubtype
 }
 
-export type CatalogPropertyValue = string | number | boolean | null | string[]
+export type CatalogPropertyValue =
+  | string
+  | number
+  | boolean
+  | null
+  | CatalogPropertyValue[]
+  | { [key: string]: CatalogPropertyValue }
 export type CatalogProperties = Record<string, CatalogPropertyValue>
 
 export interface AgentCombatAction {
@@ -73,7 +79,8 @@ export const ACCESSORY_MODIFICATIONS = [
 
 export type WeaponModification =
   (typeof ITEM_MODIFICATIONS.weapon)[number] | (typeof ITEM_MODIFICATIONS.firearm)[number]
-export type AmmunitionModification = (typeof ITEM_MODIFICATIONS.ammunition)[number]
+/** Persisted IDs are strings so JSON catalog entries can be added without a type edit. */
+export type AmmunitionModification = string
 export type ProtectionModification = (typeof ITEM_MODIFICATIONS.protection)[number]
 export type GeneralModification = string
 export type EquipmentCategory = '0' | 'I' | 'II' | 'III' | 'IV'

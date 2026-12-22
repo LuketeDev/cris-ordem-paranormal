@@ -3,6 +3,18 @@ import { computed, ref } from 'vue'
 import { ChevronDown } from '@lucide/vue'
 
 import BaseButton from '@/shared/components/ui/BaseButton.vue'
+import { getEnhancement } from '@/modules/agents/data/enhancement-catalog'
+import {
+  getCatalogPropertyEntries,
+  getDamageTypeLabel,
+  getEquipmentCategoryLabel,
+  getInventoryKindLabel,
+  getParanormalElementLabel,
+  getSkillLabel,
+  getWeaponGripLabel,
+  getWeaponTypeLabel,
+  getAttackRangeLabel,
+} from '@/modules/agents/domain/presentation'
 import BaseModal from '@/shared/components/ui/BaseModal.vue'
 import InventoryItemForm from './InventoryItemForm.vue'
 import {
@@ -25,15 +37,15 @@ const emit = defineEmits<{
   details: [details: InventoryDetails]
 }>()
 
-const categories: { id: InventoryKind; label: string }[] = [
+const categories: { id: InventoryKind | 'all'; label: string }[] = [
+  { id: 'all', label: 'Todos' },
   { id: 'weapon', label: 'Armas' },
   { id: 'ammunition', label: 'Munições' },
   { id: 'protection', label: 'Proteções' },
   { id: 'general', label: 'Geral' },
   { id: 'cursed', label: 'Itens Amaldiçoados' },
 ]
-const categoryLabels: Record<InventoryKind, string> = Object.fromEntries(categories.map(({ id, label }) => [id, label])) as Record<InventoryKind, string>
-const selectedCategory = ref<InventoryKind>('weapon')
+const selectedCategory = ref<InventoryKind | 'all'>('all')
 const search = ref('')
 const expandedIds = ref(new Set<string>())
 const modalOpen = ref(false)
@@ -56,15 +68,18 @@ const catalogSectionsForCategory: Record<InventoryKind, CatalogSection[]> = {
   weapon: ['weapon'],
   ammunition: ['ammunition'],
   protection: ['protection'],
-  general: ['accessory', 'explosive', 'operational', 'paranormal'],
+  general: ['general'],
   cursed: ['cursed-special'],
 }
 const catalogEntries = computed(() => {
-  const allowed = catalogSectionsForCategory[selectedCategory.value]
+  const allowed = selectedCategory.value === 'all' ? Object.values(catalogSectionsForCategory).flat() : catalogSectionsForCategory[selectedCategory.value]
   const query = catalogSearch.value.trim().toLocaleLowerCase('pt-BR')
   return ITEM_CATALOG.filter((item) => allowed.includes(item.section)
     && (!query || `${item.name} ${item.subcategory}`.toLocaleLowerCase('pt-BR').includes(query)))
 })
+const catalogCategoryLabel = computed(() => selectedCategory.value === 'all'
+  ? 'Todas as categorias'
+  : ITEM_CATALOG_SECTIONS.find((section) => section.id === catalogSectionsForCategory[selectedCategory.value as InventoryKind][0])?.label ?? 'Categoria')
 function catalogEntryCanBeAdded(
   record: ItemCatalogEntry,
 ): record is ItemCatalogEntry & { equipmentCategory: Exclude<ItemCatalogEntry['equipmentCategory'], 'unknown'>; spaces: Exclude<ItemCatalogEntry['spaces'], 'unknown'> } {
@@ -77,7 +92,7 @@ function catalogEntryCanBeAdded(
     && typeof record.properties.damage === 'string'
   if (record.section === 'modification' || record.section === 'cursed-modification') return false
   if (record.section === 'cursed-special') return Boolean(record.element)
-  return ['ammunition', 'protection', 'accessory', 'explosive', 'operational', 'paranormal'].includes(record.section)
+return ['ammunition', 'protection', 'general'].includes(record.section)
 }
 
 function parseCritical(value: string | number | undefined): { critical: number; multiplier: number } {
@@ -122,7 +137,7 @@ function addCatalogEntry(record: ItemCatalogEntry): void {
   const common = {
     id: createOccurrenceId(), name: configuredElement ? record.name.replace('(Elemento)', elementLabels[configuredElement] ?? configuredElement) : record.name, spaces: record.spaces === 'none' ? 0 : record.spaces,
     description: record.summary,
-    catalogId: record.id, catalogVersion: '1.3', catalogPage: record.sourcePage,
+    catalogId: record.id, catalogVersion: '1.3', ...(record.sourcePage !== undefined ? { catalogPage: record.sourcePage } : {}),
     subcategory: record.subcategory, catalogProperties: { ...structuredClone(record.properties), ...(configuredElement ? { configuredElement } : {}) },
   }
   let item: AgentInventoryItem
@@ -149,10 +164,16 @@ function addCatalogEntry(record: ItemCatalogEntry): void {
       kind: 'ammunition', category: category as EquipmentCategory, modifications: [],
     }
   } else if (record.section === 'protection') {
-    item = { ...common, kind: 'protection', category: category as EquipmentCategory, defense: Number(record.properties.defense), modifications: [], equipped: false }
+    item = { ...common, kind: 'protection', category: category as EquipmentCategory, defense: Number(record.properties.defenseBonus ?? record.properties.defense ?? 0), modifications: [], equipped: false }
   } else if (record.section === 'cursed-special' && record.element) {
-    item = { ...common, kind: 'cursed', category: category as EquipmentCategory, element: record.element, countsAsCurse: true }
-  } else if (['accessory', 'explosive', 'operational', 'paranormal'].includes(record.section)) {
+    item = {
+      ...common,
+      kind: 'cursed',
+      category: category as EquipmentCategory,
+      element: record.element,
+      countsAsCurse: true,
+    }
+  } else if (record.section === 'general') {
     item = { ...common, kind: 'general', category: category as EquipmentCategory, tag: record.subcategory, modifications: [] }
   } else {
     itemError.value = 'Os campos desta entrada ainda precisam ser conferidos na fonte v1.3.'
@@ -236,14 +257,9 @@ function summary(item: AgentInventoryItem): string {
 }
 
 function modificationNames(item: AgentInventoryItem): string[] {
-  const labels: Record<string, string> = {
-    accurate: 'Certeira', cruel: 'Cruel', discrete: 'Discreta', dangerous: 'Perigosa', tactical: 'Tática',
-    extended: 'Alongada', 'heavy-caliber': 'Calibre Grosso', compensator: 'Compensador',
-    'automatic-bolt': 'Ferrolho Automático', 'laser-sight': 'Mira Laser',
-    'telescopic-sight': 'Mira Telescópica', silencer: 'Silenciador', 'thermal-vision': 'Visão de Calor',
-    'dum-dum': 'Dum Dum', explosive: 'Explosiva', 'anti-bomb': 'Antibombas', armored: 'Blindada', reinforced: 'Reforçada',
-  }
-  return 'modifications' in item ? item.modifications.map((modification) => labels[modification] ?? modification) : []
+  return 'modifications' in item
+    ? item.modifications.map((modification) => getEnhancement(modification)?.name ?? 'Modificação não identificada')
+    : []
 }
 
 </script>
@@ -267,7 +283,7 @@ function modificationNames(item: AgentInventoryItem): string[] {
 
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex flex-wrap gap-2" role="tablist" aria-label="Categorias de inventário">
-        <button v-for="category in categories" :key="category.id" type="button" role="tab" :aria-selected="selectedCategory === category.id" class="rounded border px-3 py-2 text-sm" :class="selectedCategory === category.id ? 'border-primary text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)]'" @click="selectedCategory = category.id">{{ category.label }}</button>
+        <button v-for="category in categories" :key="category.id" type="button" role="tab" :aria-selected="selectedCategory === category.id" class="tab transition-colors" :class="selectedCategory === category.id ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'" @click="selectedCategory = category.id">{{ category.label }}</button>
       </div>
       <div class="flex gap-2">
         <input v-model="search" aria-label="Buscar nesta categoria" placeholder="Buscar..." class="field min-w-40" />
@@ -290,17 +306,17 @@ function modificationNames(item: AgentInventoryItem): string[] {
         </div>
         <div v-if="expandedIds.has(item.id)" class="border-t border-[var(--color-border)] px-4 py-4 text-sm">
           <dl class="grid gap-2 sm:grid-cols-2">
-            <div><dt class="text-xs text-[var(--color-text-muted)]">Tipo</dt><dd>{{ categoryLabels[item.kind] }}</dd></div>
-            <div><dt class="text-xs text-[var(--color-text-muted)]">Categoria / espaços</dt><dd>{{ 'category' in item ? item.category : '—' }} · {{ item.spaces }}</dd></div>
+            <div><dt class="text-xs text-[var(--color-text-muted)]">Tipo</dt><dd>{{ getInventoryKindLabel(item.kind) }}</dd></div>
+            <div><dt class="text-xs text-[var(--color-text-muted)]">Categoria / espaços</dt><dd>{{ 'category' in item ? getEquipmentCategoryLabel(item.category) : '—' }} · {{ item.spaces }}</dd></div>
             <template v-if="item.kind === 'weapon'">
-              <div><dt class="text-xs text-[var(--color-text-muted)]">Proficiência / tipo</dt><dd>{{ item.proficiency }} · {{ item.weaponType }} · {{ item.grip }}</dd></div>
-              <div><dt class="text-xs text-[var(--color-text-muted)]">Dano / crítico</dt><dd>{{ item.damage }}<span v-if="item.secondaryDamage"> + {{ item.secondaryDamage }}</span> · {{ item.critical }}/×{{ item.multiplier }} · {{ item.damageType }}</dd></div>
-              <div><dt class="text-xs text-[var(--color-text-muted)]">Alcance</dt><dd>{{ item.range }}</dd></div>
+              <div><dt class="text-xs text-[var(--color-text-muted)]">Proficiência / tipo</dt><dd>{{ getSkillLabel(item.proficiency) }} · {{ getWeaponTypeLabel(item.weaponType) }} · {{ getWeaponGripLabel(item.grip) }}</dd></div>
+              <div><dt class="text-xs text-[var(--color-text-muted)]">Dano / crítico</dt><dd>{{ item.damage }}<span v-if="item.secondaryDamage"> + {{ item.secondaryDamage }}</span> · {{ item.critical }}/×{{ item.multiplier }} · {{ getDamageTypeLabel(item.damageType) }}</dd></div>
+              <div><dt class="text-xs text-[var(--color-text-muted)]">Alcance</dt><dd>{{ getAttackRangeLabel(item.range) }}</dd></div>
             </template>
             <template v-else-if="item.kind === 'protection'"><div><dt class="text-xs text-[var(--color-text-muted)]">Defesa</dt><dd>+{{ item.defense }} · {{ item.equipped ? 'Equipado' : 'Não equipado' }}</dd></div></template>
             <template v-else-if="item.kind === 'general'"><div><dt class="text-xs text-[var(--color-text-muted)]">Etiqueta</dt><dd>{{ item.tag || '—' }}</dd></div><div v-if="item.modifications.length"><dt class="text-xs text-[var(--color-text-muted)]">Modificações</dt><dd>{{ item.modifications.join(', ') }}</dd></div></template>
             <template v-else-if="item.kind === 'ammunition'"><div><dt class="text-xs text-[var(--color-text-muted)]">Modificações</dt><dd>{{ modificationNames(item).join(', ') || '—' }}</dd></div></template>
-            <template v-else><div><dt class="text-xs text-[var(--color-text-muted)]">Elemento</dt><dd>{{ item.element }}</dd></div></template>
+            <template v-else><div><dt class="text-xs text-[var(--color-text-muted)]">Elemento</dt><dd>{{ item.element === 'varia' ? 'Vária' : getParanormalElementLabel(item.element) }}</dd></div></template>
             <div v-if="(item.kind === 'weapon' || item.kind === 'protection') && modificationNames(item).length" class="sm:col-span-2"><dt class="text-xs text-[var(--color-text-muted)]">Modificações</dt><dd>{{ modificationNames(item).join(', ') }}</dd></div>
             <div v-if="item.description" class="sm:col-span-2"><dt class="text-xs text-[var(--color-text-muted)]">Descrição</dt><dd class="whitespace-pre-wrap">{{ item.description }}</dd></div>
           </dl>
@@ -311,18 +327,26 @@ function modificationNames(item: AgentInventoryItem): string[] {
     <p v-if="itemError" role="alert" class="text-sm text-red-400">{{ itemError }}</p>
 
     <BaseModal v-model="modalOpen" :title="editingItem ? 'Editar item' : 'Adicionar item'" :close-on-backdrop="false">
-      <div class="mb-4 flex gap-2" role="tablist" aria-label="Catálogo de itens">
-        <button type="button" role="tab" :aria-selected="modalTab === 'official'" class="rounded border px-3 py-2 text-sm" @click="modalTab = 'official'; formOpen = false">Itens oficiais</button>
-        <button type="button" role="tab" :aria-selected="modalTab === 'mine'" class="rounded border px-3 py-2 text-sm" @click="modalTab = 'mine'; formOpen = false">Meus Itens</button>
+      <div class="mb-3 flex flex-col gap-3">
+        <div role="tablist" aria-label="Catálogo de itens" class="flex flex-wrap items-center gap-2">
+          <button type="button" role="tab" :aria-selected="modalTab === 'official'" class="tab transition-colors" :class="modalTab === 'official' ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'" @click="modalTab = 'official'; formOpen = false">Itens oficiais</button>
+          <button type="button" role="tab" :aria-selected="modalTab === 'mine'" class="tab transition-colors" :class="modalTab === 'mine' ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'" @click="modalTab = 'mine'; formOpen = false">Meus Itens</button>
+        </div>
+        <div role="tablist" aria-label="Filtrar itens por categoria" class="flex flex-wrap items-center gap-2">
+          <span class="field-label">Categoria</span>
+          <button v-for="category in categories" :key="category.id" type="button" role="tab" :aria-selected="selectedCategory === category.id" class="tab transition-colors" :class="selectedCategory === category.id ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'" @click="selectedCategory = category.id; catalogSearch = ''; catalogSelections = {}">
+            {{ category.label }}
+          </button>
+        </div>
       </div>
       <template v-if="formOpen">
-        <InventoryItemForm :key="formKey" :kind="selectedCategory" :initial="editingItem" @save="saveItem" @cancel="formOpen = false; editingItem = null" />
+        <InventoryItemForm :key="formKey" :kind="selectedCategory === 'all' ? 'weapon' : selectedCategory" :initial="editingItem" @save="saveItem" @cancel="formOpen = false; editingItem = null" />
       </template>
       <div v-else-if="modalTab === 'official'" class="space-y-3">
         <label class="block text-xs text-[var(--color-text-secondary)]">Buscar nesta categoria
           <input v-model="catalogSearch" aria-label="Buscar no catálogo oficial" class="field mt-1 w-full" />
         </label>
-        <p class="text-xs text-[var(--color-text-muted)]">{{ ITEM_CATALOG_SECTIONS.find((section) => section.id === catalogSectionsForCategory[selectedCategory][0])?.label }} · {{ catalogEntries.length }} registros fornecidos para v1.3</p>
+        <p class="text-xs text-[var(--color-text-muted)]">{{ catalogCategoryLabel }} · {{ catalogEntries.length }} registros fornecidos para v1.3</p>
         <ul class="max-h-[55vh] space-y-2 overflow-y-auto">
           <li v-for="record in catalogEntries" :key="record.id" class="rounded border border-[var(--color-border)]">
             <details class="group">
@@ -338,7 +362,7 @@ function modificationNames(item: AgentInventoryItem): string[] {
                 <p v-if="record.summary" class="text-sm">{{ record.summary }}</p>
                 <label v-if="Array.isArray(record.properties.elementOptions)" class="mt-2 flex max-w-xs flex-col gap-1">Elemento da variante<select v-model="catalogSelections[record.id]" class="field"><option value="">Selecione</option><option v-for="element in record.properties.elementOptions" :key="element" :value="element">{{ ({ knowledge: 'Conhecimento', energy: 'Energia', death: 'Morte', blood: 'Sangue' } as Record<string, string>)[element] }}</option></select></label>
                 <label v-if="record.properties.categoryByRitualCircle" class="mt-2 flex max-w-xs flex-col gap-1">Círculo do ritual<select v-model="catalogSelections[`${record.id}:circle`]" class="field"><option value="">Selecione</option><option value="I">1º círculo · categoria I</option><option value="II">2º círculo · categoria II</option><option value="III">3º círculo · categoria III</option><option value="IV">4º círculo · categoria IV</option></select></label>
-                <p v-if="Object.keys(record.properties).length" class="mt-2">Propriedades: {{ Object.entries(record.properties).map(([key, value]) => `${key}: ${value}`).join(' · ') }}</p><p v-if="record.element">Elemento: {{ record.element }}</p><p v-if="record.pending.length" class="mt-1 text-amber-300">Pendente: {{ record.pending.join('; ') }}.</p><p class="mt-1 text-[10px] text-[var(--color-text-muted)]">Livro-base v1.3, p. {{ record.sourcePage }}</p>
+                <ul v-if="getCatalogPropertyEntries(record.properties).length" class="mt-2 space-y-1"><li v-for="property in getCatalogPropertyEntries(record.properties)" :key="property.label"><span class="font-medium">{{ property.label }}:</span> {{ property.value }}</li></ul><p v-if="record.element">Elemento: {{ record.element === 'varia' ? 'Vária' : getParanormalElementLabel(record.element) }}</p><p v-if="record.pending.length" class="mt-1 text-amber-300">Pendente: {{ record.pending.join('; ') }}.</p><p v-if="record.sourcePage" class="mt-1 text-[10px] text-[var(--color-text-muted)]">Livro-base v1.3, p. {{ record.sourcePage }}</p>
               </div>
             </details>
           </li>
@@ -357,4 +381,6 @@ function modificationNames(item: AgentInventoryItem): string[] {
 <style scoped>
 @reference "../../../../assets/main.css";
 .field { @apply rounded border border-[var(--color-border)] bg-[var(--color-input)] px-3 py-2 text-sm text-white outline-none focus:border-primary; }
+.field-label { @apply flex flex-col gap-1 text-xs text-[var(--color-text-secondary)]; }
+.tab { @apply rounded-md border border-[var(--color-border)] px-3 py-2 text-sm; }
 </style>

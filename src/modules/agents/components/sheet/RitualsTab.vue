@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 
-import { ChevronDown, Dices, X } from '@lucide/vue'
+import { ChevronDown, Dices } from '@lucide/vue'
 
 import { AgentRitualSchema } from '@/modules/agents/domain/agent-content.schema'
 
@@ -15,6 +15,7 @@ import {
 import { ritualCatalog } from '@/modules/agents/data/ritual-catalog'
 
 import { getAutomaticRitualDifficulty } from '@/modules/agents/domain/ritual.calculations'
+import { getParanormalElementLabel } from '@/modules/agents/domain/presentation'
 
 import type { Agent } from '@/modules/agents/domain/agent.types'
 
@@ -27,6 +28,7 @@ import type {
 } from '@/modules/agents/domain/agent-content.types'
 
 import BaseButton from '@/shared/components/ui/BaseButton.vue'
+import RollResultToast from './RollResultToast.vue'
 
 import BaseModal from '@/shared/components/ui/BaseModal.vue'
 
@@ -74,6 +76,15 @@ const elements: { value: RitualElement; label: string }[] = [
 
   { value: 'varia', label: 'Varia' },
 ]
+
+const elementLabelClasses: Record<RitualElement, string> = {
+  knowledge: 'bg-yellow-800',
+  energy: 'bg-purple-800',
+  death: 'bg-gray-700',
+  blood: 'bg-red-800',
+  fear: 'bg-gray-800',
+  varia: 'bg-gray-400',
+}
 
 const circles: { value: RitualCircle; label: string }[] = [
   { value: '1', label: '1º' },
@@ -455,9 +466,13 @@ function isRollable(expression?: string) {
             <div class="min-w-0">
               <div class="mb-4">
                 <span
-                  class="inline-flex rounded-sm bg-purple-800 px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-white"
+                  :class="[
+                    'inline-flex rounded-sm px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-white',
+                    elementLabelClasses[ritual.element],
+                  ]"
                 >
-                  {{ elements.find((e) => e.value === ritual.element)?.label }} {{ ritual.circle }}
+                  {{ ritual.element === 'varia' ? 'Vária' : getParanormalElementLabel(ritual.element) }}
+                  {{ ritual.circle }}º círculo
                 </span>
               </div>
 
@@ -625,17 +640,35 @@ function isRollable(expression?: string) {
             class="tab transition-colors"
             role="tab"
             :aria-selected="tab === 'catalog'"
-            :class="tab === 'catalog' ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'"
+            :class="
+              tab === 'catalog'
+                ? 'border-purple-500 bg-purple-900/40 text-white'
+                : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'
+            "
             @click="tab = 'catalog'"
           >
             Rituais</button
-          ><button class="tab transition-colors" role="tab" :aria-selected="tab === 'mine'" :class="tab === 'mine' ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'" @click="tab = 'mine'">
+          ><button
+            class="tab transition-colors"
+            role="tab"
+            :aria-selected="tab === 'mine'"
+            :class="
+              tab === 'mine'
+                ? 'border-purple-500 bg-purple-900/40 text-white'
+                : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'
+            "
+            @click="tab = 'mine'"
+          >
             Meus Rituais
           </button>
         </div>
 
         <div class="mb-3 flex flex-col gap-3">
-          <div role="tablist" aria-label="Filtrar rituais por elemento" class="flex flex-wrap items-center gap-2">
+          <div
+            role="tablist"
+            aria-label="Filtrar rituais por elemento"
+            class="flex flex-wrap items-center gap-2"
+          >
             <span class="field-label">Elemento</span>
             <button
               v-for="element in [{ value: 'all', label: 'Todos' }, ...elements]"
@@ -644,13 +677,21 @@ function isRollable(expression?: string) {
               role="tab"
               :aria-selected="elementFilter === element.value"
               class="tab transition-colors"
-              :class="elementFilter === element.value ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'"
+              :class="
+                elementFilter === element.value
+                  ? 'border-purple-500 bg-purple-900/40 text-white'
+                  : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'
+              "
               @click="elementFilter = element.value"
             >
               {{ element.label }}
             </button>
           </div>
-          <div role="tablist" aria-label="Filtrar rituais por círculo" class="flex flex-wrap items-center gap-2">
+          <div
+            role="tablist"
+            aria-label="Filtrar rituais por círculo"
+            class="flex flex-wrap items-center gap-2"
+          >
             <span class="field-label">Círculo</span>
             <button
               v-for="circle in [{ value: 'all', label: 'Todos' }, ...circles]"
@@ -659,7 +700,11 @@ function isRollable(expression?: string) {
               role="tab"
               :aria-selected="circleFilter === circle.value"
               class="tab transition-colors"
-              :class="circleFilter === circle.value ? 'border-purple-500 bg-purple-900/40 text-white' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'"
+              :class="
+                circleFilter === circle.value
+                  ? 'border-purple-500 bg-purple-900/40 text-white'
+                  : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-purple-500/60'
+              "
               @click="circleFilter = circle.value"
             >
               {{ circle.label }}
@@ -718,58 +763,15 @@ function isRollable(expression?: string) {
       ></BaseModal
     >
   </section>
-  <Transition
-    enter-active-class="transition-all duration-200 ease-out"
-    enter-from-class="opacity-0 translate-y-3"
-    enter-to-class="opacity-100 translate-y-0"
-    leave-active-class="transition-all duration-150 ease-in"
-    leave-from-class="opacity-100 translate-y-0"
-    leave-to-class="opacity-0 translate-y-3"
-  >
-    <div
-      v-if="rollToast"
-      class="fixed bottom-5 right-5 z-[100] w-[min(320px,calc(100vw-2rem))] border border-purple-600 bg-[#1e1e1e] shadow-2xl"
-      role="status"
-      aria-live="polite"
-    >
-      <div class="flex items-center justify-between border-b border-purple-600 px-3 py-2">
-        <span class="font-bold text-white">
-          {{ rollToast.ritualName }}
-        </span>
-
-        <button
-          type="button"
-          class="text-white transition-colors hover:text-purple-400"
-          aria-label="Fechar resultado"
-          @click="dismissRollToast"
-        >
-          <X class="size-5" />
-        </button>
-      </div>
-
-      <div class="flex items-center gap-4 px-4 py-3">
-        <Dices class="size-10 shrink-0 text-purple-600" />
-
-        <div class="min-w-0 flex-1">
-          <p class="mb-1 text-xs text-[var(--color-text-muted)]">
-            {{ rollLabels[rollToast.type] }}
-          </p>
-
-          <p class="break-all text-sm text-[var(--color-text-secondary)]">
-            {{ rollToast.detail }}
-          </p>
-
-          <p class="text-xs text-purple-400">
-            {{ rollToast.expression }}
-          </p>
-        </div>
-
-        <div class="text-3xl font-bold tabular-nums text-white">
-          {{ rollToast.total }}
-        </div>
-      </div>
-    </div>
-  </Transition>
+  <RollResultToast
+    v-if="rollToast"
+    :title="rollToast.ritualName"
+    :label="rollLabels[rollToast.type]"
+    :expression="rollToast.expression"
+    :detail="rollToast.detail"
+    :total="rollToast.total"
+    @dismiss="dismissRollToast"
+  />
 </template>
 
 <style scoped>

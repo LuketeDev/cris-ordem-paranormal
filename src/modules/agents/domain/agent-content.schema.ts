@@ -18,6 +18,7 @@ import {
   type WeaponGrip,
 } from './agent-content.types'
 import { parseDamageExpression } from './combat.calculations'
+import { ENHANCEMENT_CATALOG } from '../data/enhancement-catalog'
 
 const imageUrl = z.union([z.string().trim().url(), z.literal('')]).optional()
 const itemCategory = z.enum(['0', 'I', 'II', 'III', 'IV'] satisfies EquipmentCategory[])
@@ -41,14 +42,17 @@ const catalogFields = {
   catalogProperties: z
     .record(
       z.string(),
-      z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.string())]),
+      z.json(),
     )
     .optional(),
 }
 const baseWeaponModifications = [
   ...ITEM_MODIFICATIONS.weapon,
   ...ITEM_MODIFICATIONS.firearm,
+  ...ENHANCEMENT_CATALOG.filter((entry) => entry.type === 'improvement' && entry.compatibleWith.includes('weapon')).map(({ id }) => id),
 ] as readonly string[]
+const catalogModificationIds = (kind: 'weapon' | 'ammunition' | 'protection' | 'general') =>
+  ENHANCEMENT_CATALOG.filter((entry) => entry.compatibleWith.includes(kind)).map(({ id }) => id)
 const curseOppositionPairs: readonly [string, string][] = [
   ['blood', 'knowledge'],
   ['knowledge', 'energy'],
@@ -155,18 +159,6 @@ const weaponSchema = z
       'damageType',
       'paranormalSubtype',
     )
-    if (
-      value.weaponType !== 'firearm' &&
-      value.modifications.some((modification) =>
-        (ITEM_MODIFICATIONS.firearm as readonly string[]).includes(modification),
-      )
-    ) {
-      context.addIssue({
-        code: 'custom',
-        path: ['modifications'],
-        message: 'Modificações de armas de fogo exigem uma arma de fogo.',
-      })
-    }
     if (!uniqueValues(value.modifications)) {
       context.addIssue({
         code: 'custom',
@@ -178,6 +170,7 @@ const weaponSchema = z
       value.modifications.some(
         (modification) =>
           !baseWeaponModifications.includes(modification) &&
+          !catalogModificationIds('weapon').includes(modification) &&
           !modification.startsWith('maldicao-armas-'),
       )
     ) {
@@ -204,12 +197,17 @@ const ammunitionSchema = z
     name: z.string().trim().min(1),
     category: itemCategory,
     spaces: z.number().int().min(0),
-    modifications: z.array(z.enum(ITEM_MODIFICATIONS.ammunition)),
+    modifications: z.array(z.string().trim().min(1)),
     imageUrl,
     description: z.string(),
   })
   .strict()
   .superRefine((value, context) => {
+    if (value.modifications.some((id) =>
+      !ITEM_MODIFICATIONS.ammunition.includes(id as never) && !catalogModificationIds('ammunition').includes(id),
+    )) {
+      context.addIssue({ code: 'custom', path: ['modifications'], message: 'A modificação não é compatível com munições.' })
+    }
     if (!uniqueValues(value.modifications)) {
       context.addIssue({
         code: 'custom',
@@ -253,6 +251,7 @@ const protectionSchema = z
       value.modifications.some(
         (id) =>
           !ITEM_MODIFICATIONS.protection.includes(id as never) &&
+          !catalogModificationIds('protection').includes(id) &&
           !id.startsWith('maldicao-protecoes-'),
       )
     ) {

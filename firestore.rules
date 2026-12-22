@@ -53,24 +53,6 @@ service cloud.firestore {
         && attributes.vigor is int && attributes.vigor >= 0 && attributes.vigor <= 5;
     }
 
-    function validSkills(skills) {
-      return skills is map
-        && skills.keys().hasOnly([
-          'acrobacia', 'adestramento', 'artes', 'atletismo', 'atualidades', 'ciencias',
-          'crime', 'diplomacia', 'enganacao', 'fortitude', 'furtividade', 'iniciativa',
-          'intimidacao', 'intuicao', 'investigacao', 'luta', 'medicina', 'ocultismo',
-          'percepcao', 'pilotagem', 'pontaria', 'profissao', 'reflexos', 'religiao',
-          'sobrevivencia', 'tatica', 'tecnologia', 'vontade'
-        ])
-        && skills.keys().size() == 28
-        && skills.values().hasOnly(['untrained', 'trained', 'veteran', 'expert']);
-    }
-
-    function creationSkillsAreValid(skills) {
-      return validSkills(skills)
-        && skills.values().hasOnly(['untrained']);
-    }
-
     function validCombat(combat) {
       return combat is map
         && combat.keys().hasOnly(['defense', 'defenseBonus', 'resistances', 'proficiencies', 'protection', 'block', 'dodge', 'counterattack', 'defensePenalty'])
@@ -152,10 +134,101 @@ service cloud.firestore {
         && combat.get('defensePenalty', 0) == 0;
     }
 
+    function validSkillSetEntry(entry) {
+      return entry is map
+        && entry.keys().hasOnly(['training', 'otherBonus'])
+        && entry.keys().size() == 2
+        && entry.training in ['untrained', 'trained', 'veteran', 'expert']
+        && entry.otherBonus is int;
+    }
+
+    function validSkillSetDocument(data, characterId, groupId, parent) {
+      return groupId in ['core', 'knowledge', 'field', 'social']
+        && data is map
+        && data.keys().hasOnly(['characterId', 'ownerId', 'groupId', 'schemaVersion', 'skills'])
+        && data.keys().size() == 5
+        && data.characterId == characterId
+        && data.ownerId == parent.ownerId
+        && data.groupId == groupId
+        && data.schemaVersion == 2
+        && data.skills is map
+        && data.skills.keys().hasOnly(skillIdsForGroup(groupId))
+        && data.skills.keys().size() == 7
+        && validSkillSetEntries(data.skills, groupId);
+    }
+
+    function skillIdsForGroup(groupId) {
+      return groupId == 'core'
+        ? ['acrobacia', 'adestramento', 'artes', 'atletismo', 'atualidades', 'ciencias', 'crime']
+        : groupId == 'knowledge'
+          ? ['diplomacia', 'enganacao', 'fortitude', 'furtividade', 'iniciativa', 'intimidacao', 'intuicao']
+          : groupId == 'field'
+            ? ['investigacao', 'luta', 'medicina', 'ocultismo', 'percepcao', 'pilotagem', 'pontaria']
+            : ['profissao', 'reflexos', 'religiao', 'sobrevivencia', 'tatica', 'tecnologia', 'vontade'];
+    }
+
+    function validSkillSetEntries(skills, groupId) {
+      return groupId == 'core'
+        ? (validSkillSetEntry(skills.acrobacia)
+          && validSkillSetEntry(skills.adestramento)
+          && validSkillSetEntry(skills.artes)
+          && validSkillSetEntry(skills.atletismo)
+          && validSkillSetEntry(skills.atualidades)
+          && validSkillSetEntry(skills.ciencias)
+          && validSkillSetEntry(skills.crime))
+        : groupId == 'knowledge'
+          ? (validSkillSetEntry(skills.diplomacia)
+            && validSkillSetEntry(skills.enganacao)
+            && validSkillSetEntry(skills.fortitude)
+            && validSkillSetEntry(skills.furtividade)
+            && validSkillSetEntry(skills.iniciativa)
+            && validSkillSetEntry(skills.intimidacao)
+            && validSkillSetEntry(skills.intuicao))
+          : groupId == 'field'
+            ? (validSkillSetEntry(skills.investigacao)
+              && validSkillSetEntry(skills.luta)
+              && validSkillSetEntry(skills.medicina)
+              && validSkillSetEntry(skills.ocultismo)
+              && validSkillSetEntry(skills.percepcao)
+              && validSkillSetEntry(skills.pilotagem)
+              && validSkillSetEntry(skills.pontaria))
+            : (validSkillSetEntry(skills.profissao)
+              && validSkillSetEntry(skills.reflexos)
+              && validSkillSetEntry(skills.religiao)
+              && validSkillSetEntry(skills.sobrevivencia)
+              && validSkillSetEntry(skills.tatica)
+              && validSkillSetEntry(skills.tecnologia)
+              && validSkillSetEntry(skills.vontade));
+    }
+
+    function validSkillSetIdentityAfter(characterId, groupId, ownerId) {
+      let setPath = /databases/$(database)/documents/characters/$(characterId)/skillSets/$(groupId);
+      let group = getAfter(setPath);
+      return group != null
+        && group.data.characterId == characterId
+        && group.data.ownerId == ownerId
+        && group.data.groupId == groupId
+        && group.data.schemaVersion == 2;
+    }
+
+    function allSkillSetsExistAfter(characterId, ownerId) {
+      return validSkillSetIdentityAfter(characterId, 'core', ownerId)
+        && validSkillSetIdentityAfter(characterId, 'knowledge', ownerId)
+        && validSkillSetIdentityAfter(characterId, 'field', ownerId)
+        && validSkillSetIdentityAfter(characterId, 'social', ownerId);
+    }
+
+    function allSkillSetsDeletedAfter(characterId) {
+      return getAfter(/databases/$(database)/documents/characters/$(characterId)/skillSets/core) == null
+        && getAfter(/databases/$(database)/documents/characters/$(characterId)/skillSets/knowledge) == null
+        && getAfter(/databases/$(database)/documents/characters/$(characterId)/skillSets/field) == null
+        && getAfter(/databases/$(database)/documents/characters/$(characterId)/skillSets/social) == null;
+    }
+
     function validCharacter(data, characterId, creation) {
       return data.keys().hasOnly([
           'id', 'name', 'playerName', 'createdAt', 'ownerId', 'portraitPath', 'portraitCleanupPath', 'origin', 'characterClass',
-          'nex', 'attributes', 'skills', 'resources', 'combat', 'abilities', 'rituals',
+          'nex', 'attributes', 'skillSchemaVersion', 'resources', 'combat', 'abilities', 'rituals',
           'inventory', 'attacks', 'inventoryDetails', 'ritualDifficultyModifier', 'description', 'descriptionSections', 'permissions', 'documentVersion'
         ])
         && data.id == characterId
@@ -164,6 +237,8 @@ service cloud.firestore {
         && data.createdAt is string
         && data.createdAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$')
         && data.ownerId is string && data.ownerId.size() > 0
+        && data.skillSchemaVersion == 2
+        && !('skills' in data)
         && (creation
           ? (!('portraitPath' in data) && !('portraitCleanupPath' in data))
           : ((!('portraitPath' in data) || data.portraitPath == null || validPortraitPath(data.portraitPath, data.ownerId, characterId))
@@ -181,7 +256,6 @@ service cloud.firestore {
           ? data.nex == 5
           : (data.nex is int && data.nex >= 5 && data.nex <= 99))
         && (creation ? validCreationAttributes(data.attributes) : validAttributes(data.attributes))
-        && (creation ? creationSkillsAreValid(data.skills) : validSkills(data.skills))
         && validResources(data, creation)
         && (creation ? validCreationCombat(data.combat) : validCombat(data.combat))
         // Rules can check list/map types and fixed positions, but cannot iterate
@@ -227,7 +301,7 @@ service cloud.firestore {
     function validEditableFields(oldData, newData) {
       let changed = newData.diff(oldData).affectedKeys();
       return changed.hasOnly([
-          'name', 'playerName', 'portraitPath', 'portraitCleanupPath', 'origin', 'characterClass', 'nex', 'attributes', 'skills', 'resources', 'combat',
+          'name', 'playerName', 'portraitPath', 'portraitCleanupPath', 'origin', 'characterClass', 'nex', 'attributes', 'resources', 'combat',
           'abilities', 'rituals', 'inventory', 'attacks', 'inventoryDetails',
           'ritualDifficultyModifier', 'descriptionSections'
         ])
@@ -247,7 +321,6 @@ service cloud.firestore {
           && (changed.hasAny(['characterClass']) ? newData.characterClass in ['combatant', 'specialist', 'occultist'] : true)
           && (changed.hasAny(['nex']) ? (newData.nex is int && newData.nex >= 5 && newData.nex <= 99) : true)
           && (changed.hasAny(['attributes']) ? validAttributes(newData.attributes) : true)
-          && (changed.hasAny(['skills']) ? validSkills(newData.skills) : true)
           && (changed.hasAny(['resources']) ? validResources(newData, false) : true)
           && (changed.hasAny(['combat']) ? validCombat(newData.combat) : true)
           && (changed.hasAny(['abilities']) ? newData.abilities is list : true)
@@ -276,7 +349,8 @@ service cloud.firestore {
       };
       let isDuplicate = data.permissions == duplicatePermissions;
       return (data.permissions == initialPermissions || isDuplicate)
-        && validCharacter(data, characterId, false);
+        && validCharacter(data, characterId, false)
+        && allSkillSetsExistAfter(characterId, data.ownerId);
     }
 
     match /characters/{characterId} {
@@ -297,7 +371,49 @@ service cloud.firestore {
           && request.resource.data.permissions == resource.data.permissions
           && validEditableFields(resource.data, request.resource.data));
 
-      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow delete: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && allSkillSetsDeletedAfter(characterId);
+    }
+
+    match /characters/{characterId}/skillSets/{groupId} {
+      function validSkillSetWrite(data) {
+        let parent = getAfter(/databases/$(database)/documents/characters/$(characterId));
+        return parent != null
+          && parent.data.id == characterId
+          && parent.data.ownerId == request.auth.uid
+          && parent.data.skillSchemaVersion == 2
+          && validSkillSetDocument(data, characterId, groupId, parent.data);
+      }
+
+      function canReadSkillSet() {
+        let parent = get(/databases/$(database)/documents/characters/$(characterId));
+        return signedIn()
+          && parent != null
+          && parent.data.id == characterId
+          && parent.data.ownerId == request.auth.uid
+          && (resource == null
+            || (resource.data.ownerId == request.auth.uid
+              && resource.data.characterId == characterId
+              && resource.data.groupId == groupId));
+      }
+
+      allow get, list: if canReadSkillSet();
+
+      allow create: if signedIn()
+        && validSkillSetWrite(request.resource.data);
+
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.characterId == resource.data.characterId
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.groupId == resource.data.groupId
+        && request.resource.data.schemaVersion == resource.data.schemaVersion
+        && validSkillSetWrite(request.resource.data);
+
+      allow delete: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/characters/$(characterId)) == null;
     }
   }
 }

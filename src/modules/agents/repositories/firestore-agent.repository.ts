@@ -6,9 +6,10 @@ import {
   orderBy,
   query,
   runTransaction,
-  setDoc,
   where,
 } from 'firebase/firestore'
+import type { Firestore } from 'firebase/firestore'
+import { auth, firebaseApp } from '@/infrastructure/firebase/client'
 
 import { db } from '@/infrastructure/firebase/client'
 import { createDiagnosticId, diagnosticNow, getSafeErrorDetails, logDiagnostic } from '@/shared/utils/diagnostics'
@@ -18,10 +19,16 @@ import { AgentSchema } from '../domain/agent.schema'
 import type { Agent, AgentChanges } from '../domain/agent.types'
 import type { AgentRepository } from './agent.repository'
 import { AgentConflictError, AgentDocumentError, AgentNotFoundError } from './agent.repository.errors'
-import { deserializeAgent, serializeAgent, serializeAgentChanges } from './agent.firestore-mapping'
+import { serializeAgentChanges } from './agent.firestore-mapping'
+import { writeAgentSkillSetsV2 } from './agent.skill-sets.firestore'
+import {
+  deserializeAgentV2,
+  serializeAgentSkillSets,
+  serializeAgentV2Parent,
+  SKILL_SET_IDS,
+} from './agent.skill-sets'
 
 export { AgentConflictError, AgentDocumentError, AgentNotFoundError } from './agent.repository.errors'
-export { deserializeAgent, serializeAgent } from './agent.firestore-mapping'
 
 function valuesEqual(left: unknown, right: unknown): boolean {
   if (Object.is(left, right)) return true
@@ -42,30 +49,88 @@ function valuesEqual(left: unknown, right: unknown): boolean {
     )
 }
 
-const charactersCollection = collection(db, 'characters')
+async function readSkillSetValues(firestore: Firestore, characterId: string): Promise<Record<string, unknown>> {
+  const snapshots = await Promise.all(SKILL_SET_IDS.map((groupId) =>
+    getDoc(doc(firestore, 'characters', characterId, 'skillSets', groupId)),
+  ))
+  return Object.fromEntries(SKILL_SET_IDS.map((groupId, index) => [
+    groupId,
+    snapshots[index]?.exists() ? snapshots[index].data() : undefined,
+  ]))
+}
 
 export class FirestoreAgentRepository implements AgentRepository {
+  constructor(private readonly firestore: Firestore = db) {}
+
   async create(agent: Agent): Promise<void> {
-    const data = serializeAgent(agent)
-    await setDoc(doc(db, 'characters', agent.id), data)
+    const executionId = createDiagnosticId('agent-create')
+    const startedAt = diagnosticNow()
+    const user = auth.currentUser
+    let phase = 'serialize'
+    try {
+      const data = serializeAgentV2Parent(agent)
+      logDiagnostic('agent.repository.create.start', executionId, {
+        operation: 'writeBatch-v2',
+        projectId: firebaseApp.options.projectId ?? 'unknown',
+        uidPresent: Boolean(user?.uid),
+        ownerMatchesAuth: Boolean(user?.uid && user.uid === agent.ownerId),
+        documentIdPresent: Boolean(agent.id),
+        fieldCount: Object.keys(data).length,
+        skillCount: agent.skills.length,
+      })
+      phase = 'writeBatch-v2'
+      await writeAgentSkillSetsV2(this.firestore, agent)
+      logDiagnostic('agent.repository.create.end', executionId, {
+        operation: 'writeBatch-v2',
+        projectId: firebaseApp.options.projectId ?? 'unknown',
+        uidPresent: Boolean(user?.uid),
+        durationMs: Math.round(diagnosticNow() - startedAt),
+        outcome: 'success',
+      })
+    } catch (error) {
+      logDiagnostic('agent.repository.create.catch', executionId, {
+        operation: phase,
+        projectId: firebaseApp.options.projectId ?? 'unknown',
+        uidPresent: Boolean(auth.currentUser?.uid),
+        ownerMatchesAuth: Boolean(auth.currentUser?.uid && auth.currentUser.uid === agent.ownerId),
+        durationMs: Math.round(diagnosticNow() - startedAt),
+        ...getSafeErrorDetails(error),
+      }, 'error')
+      console.error('[CRIS_DIAG] agent.repository.create.original-error', { executionId, error })
+      throw error
+    }
   }
 
   async delete(characterId: string, ownerId: string): Promise<void> {
-    const reference = doc(db, 'characters', characterId)
-    await runTransaction(db, async (transaction) => {
+    const reference = doc(this.firestore, 'characters', characterId)
+    await runTransaction(this.firestore, async (transaction) => {
       const snapshot = await transaction.get(reference)
       if (!snapshot.exists()) throw new AgentNotFoundError()
-      const agent = deserializeAgent(snapshot.id, snapshot.data())
+      const stored = snapshot.data()
+      const groupSnapshots = await Promise.all(SKILL_SET_IDS.map((groupId) => transaction.get(
+        doc(this.firestore, 'characters', characterId, 'skillSets', groupId),
+      )))
+      const agent = deserializeAgentV2(characterId, stored, Object.fromEntries(SKILL_SET_IDS.map((groupId, index) => [
+        groupId,
+        groupSnapshots[index]?.exists() ? groupSnapshots[index].data() : undefined,
+      ])))
       if (agent.ownerId !== ownerId || agent.id !== characterId) {
         throw new AgentDocumentError('A ficha não pertence a este usuário.')
+      }
+      for (let index = 0; index < SKILL_SET_IDS.length; index += 1) {
+        const skillSet = groupSnapshots[index]
+        if (!skillSet?.exists()) throw new AgentDocumentError(`Grupo de perícias ausente: ${SKILL_SET_IDS[index]}.`)
+        transaction.delete(skillSet.ref)
       }
       transaction.delete(reference)
     })
   }
 
   async getById(characterId: string): Promise<Agent | null> {
-    const snapshot = await getDoc(doc(db, 'characters', characterId))
-    return snapshot.exists() ? deserializeAgent(snapshot.id, snapshot.data()) : null
+    const snapshot = await getDoc(doc(this.firestore, 'characters', characterId))
+    return snapshot.exists()
+      ? deserializeAgentV2(snapshot.id, snapshot.data(), await readSkillSetValues(this.firestore, snapshot.id))
+      : null
   }
 
   async listByOwner(ownerId: string, diagnostic?: DiagnosticContext): Promise<Agent[]> {
@@ -84,7 +149,7 @@ export class FirestoreAgentRepository implements AgentRepository {
 
     try {
       const agentsQuery = query(
-        charactersCollection,
+        collection(this.firestore, 'characters'),
         where('ownerId', '==', ownerId),
         orderBy('createdAt', 'asc'),
       )
@@ -102,7 +167,11 @@ export class FirestoreAgentRepository implements AgentRepository {
 
       phase = 'deserialize-documents'
       diagnostic?.setPendingStage?.('firestore.deserialize-documents')
-      const agents = snapshot.docs.map((document) => deserializeAgent(document.id, document.data()))
+      const agents = await Promise.all(snapshot.docs.map((document) =>
+        readSkillSetValues(this.firestore, document.id).then((groups) =>
+          deserializeAgentV2(document.id, document.data(), groups),
+        ),
+      ))
       logDiagnostic('agent.repository.list.end', executionId, {
         uidPresent,
         durationMs: Math.round(diagnosticNow() - startedAt),
@@ -142,18 +211,25 @@ export class FirestoreAgentRepository implements AgentRepository {
     changes: AgentChanges,
     expected: Agent,
   ): Promise<Agent> {
-    const reference = doc(db, 'characters', characterId)
+    const reference = doc(this.firestore, 'characters', characterId)
     const domainPatch = Object.fromEntries(
       Object.entries(changes).filter(([, value]) => value !== undefined),
     ) as AgentChanges
     const firestorePatch = serializeAgentChanges(domainPatch)
     const changedFields = Object.keys(domainPatch) as (keyof AgentChanges)[]
 
-    return runTransaction(db, async (transaction) => {
+    return runTransaction(this.firestore, async (transaction) => {
       const snapshot = await transaction.get(reference)
       if (!snapshot.exists()) throw new AgentNotFoundError()
 
-      const current = deserializeAgent(snapshot.id, snapshot.data())
+      const stored = snapshot.data()
+      const groupSnapshots = await Promise.all(SKILL_SET_IDS.map((groupId) => transaction.get(
+        doc(this.firestore, 'characters', characterId, 'skillSets', groupId),
+      )))
+      const current = deserializeAgentV2(characterId, stored, Object.fromEntries(SKILL_SET_IDS.map((groupId, index) => [
+        groupId,
+        groupSnapshots[index]?.exists() ? groupSnapshots[index].data() : undefined,
+      ])))
       if (current.ownerId !== ownerId || current.id !== characterId) {
         throw new AgentDocumentError('A ficha não pertence a este usuário.')
       }
@@ -162,7 +238,16 @@ export class FirestoreAgentRepository implements AgentRepository {
       }
 
       const updated = AgentSchema.parse({ ...current, ...domainPatch })
-      if (changedFields.length > 0) transaction.update(reference, firestorePatch)
+      if (Object.keys(firestorePatch).length > 0) transaction.update(reference, firestorePatch)
+      if (changedFields.includes('skills')) {
+        const groups = serializeAgentSkillSets(updated)
+        for (let index = 0; index < SKILL_SET_IDS.length; index += 1) {
+          const groupId = SKILL_SET_IDS[index]!
+          const previous = groupSnapshots[index]
+          if (!previous?.exists()) throw new AgentDocumentError(`Grupo de perícias ausente: ${groupId}.`)
+          if (!valuesEqual(previous.data(), groups[groupId])) transaction.set(previous.ref, groups[groupId])
+        }
+      }
       return updated
     })
   }

@@ -32,6 +32,7 @@ export const AgentAttributesSchema = z.object({
 export const AgentSkillSchema = z.object({
   id: z.enum(SKILL_IDS),
   training: z.enum(['untrained', 'trained', 'veteran', 'expert']),
+  otherBonus: z.number().int().default(0),
 }).strict()
 
 const resourceSchema = z.object({

@@ -4,12 +4,14 @@ import { describe, expect, it } from 'vitest'
 import InventoryItemForm from './InventoryItemForm.vue'
 
 describe('InventoryItemForm modifications', () => {
-  it('hides modification controls until the inventory item exists', async () => {
+  it('allows ammunition modifications during item creation and preserves them on save', async () => {
     const creating = mount(InventoryItemForm, { props: { kind: 'ammunition', initial: null } })
-    expect(creating.text()).not.toContain('Modificações')
-    await creating.get('input').setValue('Munição teste')
+    expect(creating.text()).toContain('Modificações')
+    const modifications = creating.get('select[multiple]')
+    await modifications.setValue(['explosive'])
+    await creating.get('input').setValue('Balas curtas')
     await creating.get('form').trigger('submit')
-    expect(creating.emitted('save')?.[0]?.[0]).toMatchObject({ kind: 'ammunition', modifications: [] })
+    expect(creating.emitted('save')?.[0]?.[0]).toMatchObject({ kind: 'ammunition', modifications: ['explosive'] })
 
     const savedItem = {
       id: 'ammo-1', kind: 'ammunition' as const, name: 'Munição', category: 'I' as const,

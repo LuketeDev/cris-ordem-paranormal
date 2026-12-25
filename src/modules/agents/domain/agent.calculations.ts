@@ -19,8 +19,8 @@ export function getAbilityAutomaticResourceBonuses(
   nex: number,
 ): Pick<ResourceSet, 'hitPoints' | 'effortPoints' | 'sanity'> {
   const hasCalejado = abilities.some((ability) => {
-    const catalogId = ability.catalogId?.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-BR')
-    const name = ability.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-BR')
+    const catalogId = ability.catalogId?.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR')
+    const name = ability.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR')
     return catalogId === 'calejado' || name === 'calejado'
   })
 

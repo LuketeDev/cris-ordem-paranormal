@@ -83,6 +83,10 @@ export class AgentService {
     private readonly portraitsEnabled: () => boolean = () => AGENT_PORTRAITS_ENABLED,
   ) {}
 
+  get shareSyncFailed(): boolean {
+    return this.repository instanceof FirestoreAgentRepository && this.repository.lastShareSyncError !== null
+  }
+
   async create(input: CreateAgentRequest): Promise<Agent> {
     const ownerId = this.requireUserId()
     const creationData = AgentCreationSchema.parse({

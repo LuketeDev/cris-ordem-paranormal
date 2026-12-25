@@ -52,6 +52,12 @@ describe('AgentCreationWizard', () => {
     return button
   }
 
+  async function chooseOrigin(wrapper: VueWrapper, label: string) {
+    const origin = wrapper.findAll('details').find((candidate) => candidate.text().includes(label))
+    if (!origin) throw new Error(`Origin not found: ${label}`)
+    await origin.get('button').trigger('click')
+  }
+
   it('starts from domain attributes and permits moving through incomplete steps', async () => {
     const wrapper = mountWizard()
 
@@ -89,7 +95,7 @@ describe('AgentCreationWizard', () => {
     const wrapper = mountWizard()
     await wrapper.get('button[aria-label="Aumentar Agilidade"]').trigger('click')
     await getButton(wrapper, 'Continuar').trigger('click')
-    await getButton(wrapper, 'Acadêmico').trigger('click')
+    await chooseOrigin(wrapper, 'Acadêmico')
     await getButton(wrapper, 'Atributos').trigger('click')
 
     expect(wrapper.find('[aria-label="Agilidade: 2"]').exists()).toBe(true)
@@ -133,7 +139,7 @@ describe('AgentCreationWizard', () => {
   it('validates with the schema, persists through the service, and navigates after success', async () => {
     const wrapper = mountWizard()
     await getButton(wrapper, 'Origem').trigger('click')
-    await getButton(wrapper, 'Acadêmico').trigger('click')
+    await chooseOrigin(wrapper, 'Acadêmico')
     await getButton(wrapper, 'Classe').trigger('click')
     await getButton(wrapper, 'Especialista').trigger('click')
     await wrapper.get('#agent-name').setValue('Maya Rocha')
@@ -169,7 +175,7 @@ describe('AgentCreationWizard', () => {
     const wrapper = mountWizard()
     await getButton(wrapper, 'Toques Finais').trigger('click')
     await getButton(wrapper, 'Origem').trigger('click')
-    await getButton(wrapper, 'Acadêmico').trigger('click')
+    await chooseOrigin(wrapper, 'Acadêmico')
     await getButton(wrapper, 'Classe').trigger('click')
     await getButton(wrapper, 'Especialista').trigger('click')
     await wrapper.get('#agent-name').setValue('Maya Rocha')

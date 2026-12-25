@@ -171,7 +171,7 @@ export const AgentChangesSchema = AgentBaseSchema.pick({
   inventoryDetails: true,
   ritualDifficultyModifier: true,
   descriptionSections: true,
-}).extend({ origin: agentOriginSchema }).partial().strict().refine((changes) => Object.keys(changes).length > 0, {
+}).extend({ origin: agentOriginSchema, permissions: permissionsSchema.optional() }).partial().strict().refine((changes) => Object.keys(changes).length > 0, {
   message: 'Informe ao menos um campo para salvar.',
 })
 

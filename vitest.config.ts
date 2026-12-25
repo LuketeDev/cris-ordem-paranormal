@@ -7,7 +7,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'jsdom',
-      exclude: [...configDefaults.exclude, 'e2e/**', 'tests/firestore.rules.spec.ts', 'tests/firestore.skill-sets.rules.spec.ts', 'tests/storage.rules.spec.ts'],
+      exclude: [...configDefaults.exclude, 'e2e/**', 'tests/firestore.rules.spec.ts', 'tests/firestore.skill-sets.rules.spec.ts', 'tests/firestore.sharing.rules.spec.ts', 'tests/storage.rules.spec.ts'],
       root: fileURLToPath(new URL('./', import.meta.url)),
     },
   }),

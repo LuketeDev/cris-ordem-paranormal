@@ -205,7 +205,7 @@ export type AgentEditableField =
   | 'ritualDifficultyModifier'
   | 'descriptionSections'
 
-export type AgentChanges = Partial<Pick<Agent, AgentEditableField>>
+export type AgentChanges = Partial<Pick<Agent, AgentEditableField | 'permissions'>>
 
 export interface AgentCreationInput {
   name: string

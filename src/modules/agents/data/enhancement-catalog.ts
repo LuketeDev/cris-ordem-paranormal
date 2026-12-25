@@ -27,6 +27,8 @@ export const getEnhancement = (id: string) => ENHANCEMENT_CATALOG.find((entry) =
 export function getCompatibleEnhancements(item: AgentInventoryItem): EnhancementCatalogEntry[] {
   return ENHANCEMENT_CATALOG.filter((entry) => {
     if (!entry.compatibleWith.includes(item.kind as (typeof ENHANCEMENT_ITEM_KINDS)[number])) return false
+    const weaponSubtype = entry.properties.weaponSubtype
+    if (item.kind === 'weapon' && typeof weaponSubtype === 'string' && weaponSubtype !== item.weaponType) return false
     return true
   })
 }

@@ -11,7 +11,7 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-cris \"vitest run --config vitest.rules.config.ts\"",
     "test:skill-sets:rules": "firebase emulators:exec --only firestore --project demo-cris \"vitest run --config vitest.skill-sets.rules.config.ts\"",
     "test:storage:rules": "firebase emulators:exec --only firestore,storage --project demo-cris \"vitest run --config vitest.storage-rules.config.ts\"",
-    "test:e2e": "playwright test",
+    "test:e2e": "firebase emulators:exec --only auth,firestore --project demo-cris \"playwright test\"",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "lint": "run-s \"lint:*\"",

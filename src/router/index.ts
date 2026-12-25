@@ -33,6 +33,12 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
+      path: '/share/:shareToken',
+      name: 'shared-agent',
+      component: AgentSheetPage,
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/',
       component: AppLayout,
       children: [

@@ -303,7 +303,7 @@ service cloud.firestore {
       return changed.hasOnly([
           'name', 'playerName', 'portraitPath', 'portraitCleanupPath', 'origin', 'characterClass', 'nex', 'attributes', 'resources', 'combat',
           'abilities', 'rituals', 'inventory', 'attacks', 'inventoryDetails',
-          'ritualDifficultyModifier', 'descriptionSections'
+          'ritualDifficultyModifier', 'descriptionSections', 'permissions'
         ])
         ? (
           (changed.hasAny(['name']) ? (newData.name is string && newData.name.size() > 0) : true)
@@ -330,6 +330,13 @@ service cloud.firestore {
           && (changed.hasAny(['inventoryDetails']) ? validInventoryDetails(newData.inventoryDetails) : true)
           && (changed.hasAny(['ritualDifficultyModifier']) ? newData.ritualDifficultyModifier is int : true)
           && (changed.hasAny(['descriptionSections']) ? validDescriptionSections(newData.descriptionSections) : true)
+          && (changed.hasAny(['permissions'])
+            ? (newData.permissions is map
+              && newData.permissions.keys().hasOnly(['private', 'canDMEdit', 'canAnyoneEdit'])
+              && newData.permissions.private is bool
+              && newData.permissions.canDMEdit == oldData.permissions.canDMEdit
+              && newData.permissions.canAnyoneEdit == oldData.permissions.canAnyoneEdit)
+            : true)
         )
         : false;
     }
@@ -358,8 +365,7 @@ service cloud.firestore {
         && request.resource.data.ownerId == request.auth.uid
         && validCreateCharacter(request.resource.data, characterId);
 
-      // Sharing/master permissions are not implemented yet; access remains owner-only.
-      // In particular, private:false is not treated as public access.
+      // The original parent remains owner-only; visitors read only shared snapshots.
       allow get, list: if signedIn() && resource.data.ownerId == request.auth.uid;
 
       allow update: if signedIn() && (resource == null
@@ -368,7 +374,8 @@ service cloud.firestore {
           && request.resource.data.ownerId == resource.data.ownerId
           && request.resource.data.id == resource.data.id
           && request.resource.data.createdAt == resource.data.createdAt
-          && request.resource.data.permissions == resource.data.permissions
+          && request.resource.data.permissions.canDMEdit == resource.data.permissions.canDMEdit
+          && request.resource.data.permissions.canAnyoneEdit == resource.data.permissions.canAnyoneEdit
           && validEditableFields(resource.data, request.resource.data));
 
       allow delete: if signedIn()
@@ -414,6 +421,64 @@ service cloud.firestore {
       allow delete: if signedIn()
         && resource.data.ownerId == request.auth.uid
         && getAfter(/databases/$(database)/documents/characters/$(characterId)) == null;
+    }
+
+    function validShareData(data, characterId, ownerId) {
+      return data is map
+        && data.keys().hasOnly([
+          'id', 'name', 'playerName', 'createdAt', 'ownerId', 'origin', 'characterClass', 'nex',
+          'attributes', 'skills', 'resources', 'combat', 'abilities', 'rituals', 'inventory', 'attacks',
+          'inventoryDetails', 'ritualDifficultyModifier', 'description', 'descriptionSections', 'permissions', 'documentVersion'
+        ])
+        && data.id == characterId
+        && data.ownerId == ownerId
+        && data.permissions is map
+        && data.permissions.private == false
+        && data.skills is list
+        && data.resources is map
+        && data.combat is map
+        && data.abilities is list
+        && data.rituals is list
+        && data.inventory is list
+        && data.attacks is list;
+    }
+
+    match /sharedCharacters/{shareToken} {
+      allow get: if signedIn()
+        && resource != null
+        && (resource.data.ownerId == request.auth.uid
+          || get(/databases/$(database)/documents/characters/$(resource.data.characterId)).data.permissions.private == false);
+      allow list: if false;
+      allow create: if signedIn()
+        && shareToken.matches('^[a-f0-9]{64}$')
+        && request.resource.data.keys().hasOnly(['ownerId', 'characterId', 'characterData', 'createdAt', 'updatedAt'])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.characterId is string
+        && get(/databases/$(database)/documents/characters/$(request.resource.data.characterId)).data.ownerId == request.auth.uid
+        && get(/databases/$(database)/documents/characters/$(request.resource.data.characterId)).data.permissions.private == false
+        && validShareData(request.resource.data.characterData, request.resource.data.characterId, request.auth.uid);
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.characterId == resource.data.characterId
+        && request.resource.data.keys().hasOnly(['ownerId', 'characterId', 'characterData', 'createdAt', 'updatedAt'])
+        && get(/databases/$(database)/documents/characters/$(resource.data.characterId)).data.permissions.private == false
+        && validShareData(request.resource.data.characterData, resource.data.characterId, resource.data.ownerId);
+      allow delete: if signedIn() && resource != null && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /characterShares/{characterId} {
+      allow get: if signedIn() && (resource == null || resource.data.ownerId == request.auth.uid);
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerId', 'characterId', 'token'])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.characterId == characterId
+        && request.resource.data.token is string
+        && getAfter(/databases/$(database)/documents/sharedCharacters/$(request.resource.data.token)).data.ownerId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/sharedCharacters/$(request.resource.data.token)).data.characterId == characterId;
+      allow update: if false;
+      allow delete: if signedIn() && resource != null && resource.data.ownerId == request.auth.uid;
     }
   }
 }

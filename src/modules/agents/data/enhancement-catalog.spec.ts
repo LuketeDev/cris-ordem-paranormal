@@ -16,6 +16,9 @@ describe('catálogo de melhorias e maldições', () => {
     const compatible = getCompatibleEnhancements(weapon)
     expect(compatible.map(({ id }) => id)).toContain('accurate')
     expect(compatible.map(({ id }) => id)).not.toContain('silencer')
-    expect(compatible.map(({ id }) => id)).not.toContain('dum-dum')
+    const firearm = { kind: 'weapon', weaponType: 'firearm' } as AgentInventoryItem
+    expect(getCompatibleEnhancements(firearm).map(({ id }) => id)).toContain('silencer')
+    const ammunition = { kind: 'ammunition' } as AgentInventoryItem
+    expect(getCompatibleEnhancements(ammunition).map(({ id }) => id)).toContain('dum-dum')
   })
 })

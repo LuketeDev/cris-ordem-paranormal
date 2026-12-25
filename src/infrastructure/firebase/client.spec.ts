@@ -4,12 +4,14 @@ const mocks = vi.hoisted(() => ({
   initializeApp: vi.fn<() => { name: string }>(() => ({ name: 'test-app' })),
   getAuth: vi.fn<() => { currentUser: null }>(() => ({ currentUser: null })),
   getFirestore: vi.fn<() => { name: string }>(() => ({ name: 'test-db' })),
+  connectAuthEmulator: vi.fn(),
+  connectFirestoreEmulator: vi.fn(),
   getStorage: vi.fn<() => { name: string }>(() => ({ name: 'test-storage' })),
 }))
 
 vi.mock('firebase/app', () => ({ initializeApp: mocks.initializeApp }))
-vi.mock('firebase/auth', () => ({ getAuth: mocks.getAuth }))
-vi.mock('firebase/firestore', () => ({ getFirestore: mocks.getFirestore }))
+vi.mock('firebase/auth', () => ({ getAuth: mocks.getAuth, connectAuthEmulator: mocks.connectAuthEmulator }))
+vi.mock('firebase/firestore', () => ({ getFirestore: mocks.getFirestore, connectFirestoreEmulator: mocks.connectFirestoreEmulator }))
 vi.mock('firebase/storage', () => ({ getStorage: mocks.getStorage }))
 
 describe('Firebase client with optional Storage', () => {
@@ -47,5 +49,12 @@ describe('Firebase client with optional Storage', () => {
     expect(mocks.getStorage).not.toHaveBeenCalled()
     expect(client.getFirebaseStorage()).toEqual({ name: 'test-storage' })
     expect(mocks.getStorage).toHaveBeenCalledOnce()
+  })
+
+  it('connects to local emulators only when explicitly enabled', async () => {
+    vi.stubEnv('VITE_USE_FIREBASE_EMULATORS', 'true')
+    await import('./client')
+    expect(mocks.connectAuthEmulator).toHaveBeenCalledWith(expect.anything(), 'http://127.0.0.1:9099', { disableWarnings: true })
+    expect(mocks.connectFirestoreEmulator).toHaveBeenCalledWith(expect.anything(), '127.0.0.1', 8080)
   })
 })

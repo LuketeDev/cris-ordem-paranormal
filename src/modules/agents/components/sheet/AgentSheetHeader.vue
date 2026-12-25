@@ -12,6 +12,7 @@ defineProps<{
   portraitBusy: boolean
   portraitError: string
   exporting?: boolean
+  readOnly?: boolean
 }>()
 
 const nexOptions = Array.from({ length: 19 }, (_, index) => (index + 1) * 5)
@@ -41,7 +42,7 @@ const emit = defineEmits<{
           @click="emit('back')"
         >← Voltar aos agentes</button>
         <AgentPortraitEditor
-          v-if="portraitEnabled"
+          v-if="portraitEnabled && !readOnly"
           :portrait-url="portraitUrl"
           :busy="portraitBusy"
           :error="portraitError"
@@ -49,13 +50,14 @@ const emit = defineEmits<{
           @remove="emit('portrait-remove')"
         />
         <div
-          v-else
+          v-else-if="!portraitEnabled"
           aria-hidden="true"
           class="flex size-20 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-[#221b28] text-2xl font-bold text-white/60"
         >＋</div>
       </div>
       <div class="flex flex-wrap gap-2">
         <button
+          v-if="!readOnly"
           type="button"
           data-testid="export-agent-json"
           class="rounded-md border border-[var(--color-border)] px-4 py-2 text-sm font-medium text-white hover:bg-white/5 disabled:opacity-50"
@@ -63,6 +65,7 @@ const emit = defineEmits<{
           @click="emit('export')"
         >{{ exporting ? 'Exportando…' : 'Exportar JSON' }}</button>
         <button
+          v-if="!readOnly"
           type="button"
           data-testid="save-agent"
           class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
@@ -78,6 +81,7 @@ const emit = defineEmits<{
         <input
           aria-label="Nome do agente"
           :value="agent.name"
+          :readonly="readOnly"
           maxlength="100"
           class="rounded-md border border-[var(--color-border)] bg-[var(--color-input)] px-3 py-2 text-base text-white outline-none focus:border-primary"
           @input="emit('update:name', ($event.target as HTMLInputElement).value)"
@@ -88,6 +92,7 @@ const emit = defineEmits<{
         <input
           aria-label="Nome do jogador"
           :value="agent.playerName"
+          :readonly="readOnly"
           maxlength="100"
           class="rounded-md border border-[var(--color-border)] bg-[var(--color-input)] px-3 py-2 text-base text-white outline-none focus:border-primary"
           @input="emit('update:player-name', ($event.target as HTMLInputElement).value)"
@@ -97,17 +102,17 @@ const emit = defineEmits<{
 
     <div class="grid gap-3 border-t border-[var(--color-border)] pt-4 sm:grid-cols-3">
       <label class="flex flex-col gap-1 text-xs text-[var(--color-text-secondary)]">Classe
-        <select :value="agent.characterClass" aria-label="Classe" class="rounded-md border border-[var(--color-border)] bg-[var(--color-input)] px-3 py-2 text-sm text-white" @change="emit('update:character-class', ($event.target as HTMLSelectElement).value as AgentClass)">
+        <select :value="agent.characterClass" aria-label="Classe" :disabled="readOnly" class="rounded-md border border-[var(--color-border)] bg-[var(--color-input)] px-3 py-2 text-sm text-white" @change="emit('update:character-class', ($event.target as HTMLSelectElement).value as AgentClass)">
           <option value="combatant">Combatente</option><option value="specialist">Especialista</option><option value="occultist">Ocultista</option>
         </select>
       </label>
       <label class="flex flex-col gap-1 text-xs text-[var(--color-text-secondary)]">Origem
-        <select :value="agent.origin" aria-label="Origem" class="rounded-md border border-[var(--color-border)] bg-[var(--color-input)] px-3 py-2 text-sm text-white" @change="emit('update:origin', ($event.target as HTMLSelectElement).value)">
+        <select :value="agent.origin" aria-label="Origem" :disabled="readOnly" class="rounded-md border border-[var(--color-border)] bg-[var(--color-input)] px-3 py-2 text-sm text-white" @change="emit('update:origin', ($event.target as HTMLSelectElement).value)">
           <option v-for="origin in AGENT_ORIGINS" :key="origin.id" :value="origin.id">{{ origin.name }}</option>
         </select>
       </label>
       <label class="flex flex-col gap-1 text-xs text-[var(--color-text-secondary)]">NEX (%)
-        <select :value="agent.nex" aria-label="NEX" class="rounded-md border border-[var(--color-border)] bg-[var(--color-input)] px-3 py-2 text-sm text-white" @change="emit('update:nex', Number(($event.target as HTMLSelectElement).value))">
+        <select :value="agent.nex" aria-label="NEX" :disabled="readOnly" class="rounded-md border border-[var(--color-border)] bg-[var(--color-input)] px-3 py-2 text-sm text-white" @change="emit('update:nex', Number(($event.target as HTMLSelectElement).value))">
           <option v-for="nex in nexOptions" :key="nex" :value="nex">{{ nex }}%</option>
         </select>
       </label>

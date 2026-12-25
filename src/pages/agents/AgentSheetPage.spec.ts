@@ -148,7 +148,10 @@ describe('AgentSheetPage', () => {
     await wrapper.get('input[aria-label="Nome do agente"]').setValue('Maya Nova')
     await wrapper.get('input[aria-label="Nome do jogador"]').setValue('Lia Nova')
     await wrapper.get('button[aria-label="Aumentar Agilidade"]').trigger('click')
-    await wrapper.get('select[aria-label="Treinamento em Acrobacia"]').setValue('trained')
+    await wrapper.get('button[aria-label^="Treinamento em Acrobacia:"]').trigger('click')
+    const trainedOption = [...document.body.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+      .find((item) => item.textContent?.includes('Treinado'))
+    await trainedOption!.click()
 
     expect(wrapper.find('[aria-label="Agilidade: 2"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('Há alterações não salvas.')
@@ -342,9 +345,10 @@ describe('AgentSheetPage', () => {
     try {
       await wrapper.get('[role="tab"][aria-label="Combate"]').trigger('click')
       await wrapper.findAll('button').find((button) => button.text() === 'Rolar dano')!.trigger('click')
-      const result = wrapper.get('[aria-describedby="damage-tooltip-action-roll"]')
-      expect(result.attributes('tabindex')).toBe('0')
-      expect(wrapper.get('#damage-tooltip-action-roll').text()).toContain('dados +2d6=[1,1]; FOR +1; modificador fixo +3')
+      const result = wrapper.get('[role="status"][aria-live="polite"]')
+      expect(result.text()).toContain('2d6=[1, 1] + Força 1')
+      expect(result.text()).toContain('2d6+3+1')
+      expect(result.text()).toContain('6')
     } finally {
       random.mockRestore()
     }

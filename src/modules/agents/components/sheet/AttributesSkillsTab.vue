@@ -197,7 +197,7 @@ function rowClass(id: SkillId): string {
 
     <section aria-labelledby="skills-heading">
       <h2 id="skills-heading" class="mb-4 text-lg font-bold">Perícias</h2>
-      <div class="w-full rounded-md border border-[var(--color-border)]">
+      <div class="w-full overflow-x-auto rounded-md border border-[var(--color-border)]">
         <table class="w-full table-fixed text-left text-[11px] sm:table-auto sm:text-sm">
           <thead class="bg-[var(--color-input)] text-xs uppercase text-[var(--color-text-muted)]">
             <tr>

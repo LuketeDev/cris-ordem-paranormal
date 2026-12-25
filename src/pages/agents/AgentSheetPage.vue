@@ -32,6 +32,7 @@ import { AgentDocumentError, AgentNotFoundError } from '@/modules/agents/reposit
 import { agentPortraitStorage } from '@/modules/agents/services/agent-portrait-storage.service'
 import { AGENT_PORTRAITS_ENABLED } from '@/modules/agents/config/agent-portrait-feature'
 import { downloadAgentJson } from '@/modules/agents/domain/agent-json'
+import { agentSharingService } from '@/modules/agents/services/agent-sharing.service'
 
 import BaseButton from '@/shared/components/ui/BaseButton.vue'
 
@@ -51,6 +52,12 @@ const portraitBusy = ref(false)
 const portraitError = ref('')
 const exporting = ref(false)
 const exportError = ref('')
+const shareLink = ref('')
+const shareBusy = ref(false)
+const shareError = ref('')
+const shareSyncWarning = ref(false)
+const isSharedView = computed(() => route.name === 'shared-agent')
+const sharedContent = ref<HTMLElement | null>(null)
 
 function emptyDescription(): AgentDescriptionSections {
   return { notes: '', appearance: '', personality: '', history: '', objective: '' }
@@ -87,7 +94,7 @@ function jsonEqual(left: unknown, right: unknown): boolean {
 const changes = computed<AgentChanges>(() => {
   if (!baseline.value || !draft.value) return {}
   const patch: AgentChanges = {}
-  const fields = ['name', 'playerName', 'origin', 'characterClass', 'nex', 'attributes', 'skills', 'resources', 'combat', 'inventory', 'attacks', 'abilities', 'rituals', 'inventoryDetails', 'ritualDifficultyModifier'] as const
+  const fields = ['name', 'playerName', 'origin', 'characterClass', 'nex', 'attributes', 'skills', 'resources', 'combat', 'inventory', 'attacks', 'abilities', 'rituals', 'inventoryDetails', 'ritualDifficultyModifier', 'permissions'] as const
   for (const field of fields) {
     if (!jsonEqual(baseline.value[field], draft.value[field])) {
       Object.assign(patch, { [field]: draft.value[field] })
@@ -109,6 +116,26 @@ function isUnavailableError(error: unknown): boolean {
 }
 
 async function loadAgent(): Promise<void> {
+  if (isSharedView.value) {
+    const shareToken = typeof route.params.shareToken === 'string' ? route.params.shareToken : ''
+    loading.value = true
+    try {
+      const agent = await agentSharingService.get(shareToken)
+      if (!agent) {
+        loadError.value = 'Este link é inválido, foi revogado ou a ficha está privada.'
+        return
+      }
+      baseline.value = cloneAgent(agent)
+      draft.value = cloneAgent(agent)
+      descriptionDraft.value = getDescriptionSections(agent)
+      descriptionBaseline.value = { ...descriptionDraft.value }
+    } catch {
+      loadError.value = 'Este link é inválido, foi revogado ou a ficha está privada.'
+    } finally {
+      loading.value = false
+    }
+    return
+  }
   const id = typeof route.params.id === 'string' ? route.params.id : ''
   if (!id) {
     await router.replace({ name: 'agents', query: { notice: 'agent-unavailable' } })
@@ -219,6 +246,7 @@ function changeInventoryDetails(inventoryDetails: NonNullable<Agent['inventoryDe
 function changeRitualDifficultyModifier(ritualDifficultyModifier: number): void { setDraft({ ritualDifficultyModifier }) }
 
 async function save(): Promise<void> {
+  if (isSharedView.value) return
   if (!baseline.value || !draft.value || !dirty.value || saving.value) return
   const validated = AgentSchema.safeParse(draft.value)
   if (!validated.success) {
@@ -230,6 +258,8 @@ async function save(): Promise<void> {
   editError.value = ''
   try {
     const updated = await agentService.update(draft.value.id, changes.value, baseline.value)
+    shareSyncWarning.value = agentService.shareSyncFailed
+    if (updated.permissions.private) shareLink.value = ''
     baseline.value = cloneAgent(updated)
     draft.value = cloneAgent(updated)
     descriptionBaseline.value = { ...descriptionDraft.value }
@@ -237,6 +267,43 @@ async function save(): Promise<void> {
     editError.value = getAgentUpdateErrorMessage(error)
   } finally {
     saving.value = false
+  }
+}
+
+async function manageShare(): Promise<void> {
+  if (!draft.value || isSharedView.value || shareBusy.value) return
+  shareBusy.value = true
+  shareError.value = ''
+  try {
+    const existing = await agentSharingService.getForOwner(draft.value)
+    if (existing) {
+      if (shareLink.value) {
+        await agentSharingService.revoke(draft.value)
+        shareLink.value = ''
+      } else shareLink.value = existing.url
+    } else if (!draft.value.permissions.private) {
+      shareLink.value = (await agentSharingService.create(draft.value)).url
+    } else {
+      shareError.value = 'Esta ficha está privada e não pode ser compartilhada.'
+    }
+  } catch (error) {
+    shareError.value = error instanceof Error ? error.message : 'Não foi possível gerenciar o link.'
+  } finally {
+    shareBusy.value = false
+  }
+}
+
+async function copyShareLink(): Promise<void> {
+  try { await navigator.clipboard.writeText(shareLink.value) } catch { shareError.value = 'Não foi possível copiar. Selecione e copie o link.' }
+}
+
+async function retryShareSync(): Promise<void> {
+  if (!baseline.value) return
+  try {
+    await agentSharingService.retrySync(baseline.value)
+    shareSyncWarning.value = false
+  } catch {
+    shareSyncWarning.value = true
   }
 }
 
@@ -287,7 +354,10 @@ async function exportAgent(): Promise<void> {
   }
 }
 
-onMounted(() => void loadAgent())
+onMounted(() => {
+  if (isSharedView.value) sharedContent.value?.setAttribute('inert', '')
+  void loadAgent()
+})
 onUnmounted(releasePortraitUrl)
 </script>
 
@@ -315,6 +385,7 @@ onUnmounted(releasePortraitUrl)
         :portrait-busy="portraitBusy"
         :portrait-error="portraitError"
         :exporting="exporting"
+        :read-only="isSharedView"
         @back="router.push({ name: 'agents' })"
         @update:name="setDraft({ name: $event })"
         @update:player-name="setDraft({ playerName: $event })"
@@ -327,13 +398,29 @@ onUnmounted(releasePortraitUrl)
         @save="save"
       />
 
+      <section v-if="!isSharedView" class="rounded-md border border-[var(--color-border)] bg-surface p-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <BaseButton variant="ghost" :disabled="saving" @click="setDraft({ permissions: { ...draft.permissions, private: !draft.permissions.private } })">{{ draft.permissions.private ? 'Permitir compartilhamento' : 'Tornar ficha privada' }}</BaseButton>
+          <BaseButton :disabled="shareBusy || Boolean(draft.permissions.private)" @click="manageShare">{{ shareBusy ? 'Aguarde…' : shareLink ? 'Revogar link' : 'Compartilhar por link' }}</BaseButton>
+          <span class="text-sm text-[var(--color-text-secondary)]">Visitantes autenticados podem apenas visualizar.</span>
+        </div>
+        <div v-if="shareLink" class="mt-3 flex flex-wrap gap-2">
+          <input :value="shareLink" readonly aria-label="Link de compartilhamento" class="min-w-64 flex-1 rounded border border-[var(--color-border)] bg-[var(--color-input)] px-3 py-2 text-sm text-white" />
+          <BaseButton variant="ghost" @click="copyShareLink">Copiar link</BaseButton>
+        </div>
+        <p v-if="shareError" role="alert" class="mt-2 text-sm text-red-300">{{ shareError }}</p>
+      </section>
+      <p v-if="shareSyncWarning && !isSharedView" role="status" class="flex flex-wrap items-center gap-3 rounded border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">A ficha foi salva, mas o link ainda não sincronizou.<BaseButton variant="ghost" @click="retryShareSync">Tentar sincronizar</BaseButton></p>
+
       <p v-if="exportError" role="alert" class="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{{ exportError }}</p>
       <p v-if="editError" role="alert" class="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{{ editError }}</p>
       <p v-else-if="dirty" role="status" class="text-xs text-[var(--color-text-muted)]">Há alterações não salvas.</p>
       <p v-else-if="baseline" role="status" class="text-xs text-[var(--color-text-muted)]">Alterações salvas.</p>
 
+      <p v-if="isSharedView" class="text-sm text-[var(--color-text-secondary)]">Visualização somente leitura</p>
       <AgentSheetTabs :active-tab="activeTab" @select="activeTab = $event" />
 
+      <div ref="sharedContent">
       <AttributesSkillsTab
         v-if="activeTab === 'attributes'"
         :agent="draft"
@@ -372,6 +459,7 @@ onUnmounted(releasePortraitUrl)
         :sections="descriptionDraft"
         @change="descriptionDraft = $event"
       />
+      </div>
     </template>
   </main>
 </template>

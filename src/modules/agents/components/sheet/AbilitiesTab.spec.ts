@@ -12,11 +12,11 @@ describe('AbilitiesTab', () => {
     const wrapper = mount(AbilitiesTab, { props: { agent: agent() }, attachTo: document.body })
     await wrapper.findAll('button').find((button) => button.text() === 'Adicionar do catálogo')!.trigger('click')
     await flushPromises()
-    const add = document.body.querySelector<HTMLButtonElement>('[aria-label="Adicionar Habilidade de exemplo"]')!
+    const add = document.body.querySelector<HTMLButtonElement>('[aria-label="Adicionar Ataque Especial"]')!
     await add.click(); await add.click()
     const copies = wrapper.emitted('abilities')!.map(([items]) => items as AgentAbility[])
     expect(copies[0]!.at(-1)!.id).not.toBe(copies[1]!.at(-1)!.id)
-    expect(copies[0]!.at(-1)).toMatchObject({ name: 'Habilidade de exemplo', category: 'combatant' })
+    expect(copies[0]!.at(-1)).toMatchObject({ name: 'Ataque Especial', category: 'combatant' })
     expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
     wrapper.unmount()
   })
@@ -26,7 +26,7 @@ describe('AbilitiesTab', () => {
     const wrapper = mount(AbilitiesTab, { props: { agent: { ...agent(), abilities: [custom] } }, attachTo: document.body })
     await wrapper.findAll('button').find((button) => button.text() === 'Adicionar do catálogo')!.trigger('click')
     await flushPromises()
-    await [...document.body.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((button) => button.textContent === 'Minhas Habilidades')!.click()
+    await [...document.body.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((button) => button.textContent?.includes('Minhas Habilidades'))!.click()
     await document.body.querySelector<HTMLButtonElement>('[aria-label="Adicionar cópia de Habilidade pessoal"]')!.click()
     const added = wrapper.emitted('abilities')![0]![0] as AgentAbility[]
     expect(added.at(-1)!.id).not.toBe(custom.id)

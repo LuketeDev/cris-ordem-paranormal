@@ -21,6 +21,8 @@ import type { AgentRepository } from './agent.repository'
 import { AgentConflictError, AgentDocumentError, AgentNotFoundError } from './agent.repository.errors'
 import { serializeAgentChanges } from './agent.firestore-mapping'
 import { writeAgentSkillSetsV2 } from './agent.skill-sets.firestore'
+import { agentSharingService } from '../services/agent-sharing.service'
+import type { AgentSharingService } from '../services/agent-sharing.service'
 import {
   deserializeAgentV2,
   serializeAgentSkillSets,
@@ -60,7 +62,11 @@ async function readSkillSetValues(firestore: Firestore, characterId: string): Pr
 }
 
 export class FirestoreAgentRepository implements AgentRepository {
-  constructor(private readonly firestore: Firestore = db) {}
+  lastShareSyncError: unknown = null
+  constructor(
+    private readonly firestore: Firestore = db,
+    private readonly sharingService: AgentSharingService = agentSharingService,
+  ) {}
 
   async create(agent: Agent): Promise<void> {
     const executionId = createDiagnosticId('agent-create')
@@ -110,6 +116,14 @@ export class FirestoreAgentRepository implements AgentRepository {
       const groupSnapshots = await Promise.all(SKILL_SET_IDS.map((groupId) => transaction.get(
         doc(this.firestore, 'characters', characterId, 'skillSets', groupId),
       )))
+      const shareIndexRef = doc(this.firestore, 'characterShares', characterId)
+      const shareIndex = await transaction.get(shareIndexRef)
+      let shareRef: ReturnType<typeof doc> | null = null
+      if (shareIndex.exists()) {
+        if (shareIndex.data().ownerId !== ownerId) throw new AgentDocumentError('O compartilhamento não pertence a este usuário.')
+        const candidateShareRef = doc(this.firestore, 'sharedCharacters', shareIndex.data().token as string)
+        if ((await transaction.get(candidateShareRef)).exists()) shareRef = candidateShareRef
+      }
       const agent = deserializeAgentV2(characterId, stored, Object.fromEntries(SKILL_SET_IDS.map((groupId, index) => [
         groupId,
         groupSnapshots[index]?.exists() ? groupSnapshots[index].data() : undefined,
@@ -122,6 +136,8 @@ export class FirestoreAgentRepository implements AgentRepository {
         if (!skillSet?.exists()) throw new AgentDocumentError(`Grupo de perícias ausente: ${SKILL_SET_IDS[index]}.`)
         transaction.delete(skillSet.ref)
       }
+      if (shareRef) transaction.delete(shareRef)
+      if (shareIndex.exists()) transaction.delete(shareIndexRef)
       transaction.delete(reference)
     })
   }
@@ -218,7 +234,7 @@ export class FirestoreAgentRepository implements AgentRepository {
     const firestorePatch = serializeAgentChanges(domainPatch)
     const changedFields = Object.keys(domainPatch) as (keyof AgentChanges)[]
 
-    return runTransaction(this.firestore, async (transaction) => {
+    const updated = await runTransaction(this.firestore, async (transaction) => {
       const snapshot = await transaction.get(reference)
       if (!snapshot.exists()) throw new AgentNotFoundError()
 
@@ -250,5 +266,12 @@ export class FirestoreAgentRepository implements AgentRepository {
       }
       return updated
     })
+    try {
+      await this.sharingService.sync(updated)
+      this.lastShareSyncError = null
+    } catch (error) {
+      this.lastShareSyncError = error
+    }
+    return updated
   }
 }

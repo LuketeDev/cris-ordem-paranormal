@@ -441,7 +441,7 @@ function submit(): void {
       </select>
     </label>
     <label class="flex flex-col gap-1 text-xs text-[var(--color-text-secondary)]"
-      >Espaços<input v-model.number="draft.spaces" type="number" min="0" class="field"
+      >Espaços<input v-model.number="draft.spaces" type="number" class="field"
     /></label>
     <label class="flex flex-col gap-1 text-xs text-[var(--color-text-secondary)]"
       >Imagem (URL opcional)<input v-model="draft.imageUrl" type="url" class="field"

@@ -77,7 +77,13 @@ function displayCatalogValue(key: string, value: unknown): string {
   if (key === 'protectionType' && typeof value === 'string') return protectionTypeLabels[value] ?? 'Não informado'
   if (key === 'itemType' && typeof value === 'string') return itemTypeLabels[value] ?? 'Não informado'
   if (key === 'ammunitionType' && typeof value === 'string') return ammunitionTypeLabels[value] ?? 'Não informado'
-  if (key === 'attackTypes' && Array.isArray(value)) return value.map((entry) => entry === 'melee' ? 'Corpo a corpo' : entry === 'ranged' ? 'À distância' : 'Não informado').join(', ')
+  if (key === 'attackTypes' && Array.isArray(value)) return value.map((entry) => {
+    if (entry === 'melee') return 'Corpo a corpo'
+    if (entry === 'thrown') return 'Arremesso'
+    if (entry === 'shot' || entry === 'ranged') return 'Disparo'
+    if (entry === 'fire') return 'Fogo'
+    return 'Não informado'
+  }).join(', ')
   if (key === 'compatibleWeapons' && Array.isArray(value)) return value.map((id) => typeof id === 'string' ? ITEM_CATALOG.find((item) => item.id === id)?.name ?? 'Arma não identificada' : 'Arma não identificada').join(', ')
   if (Array.isArray(value)) return value.map((entry) => {
     if (typeof entry !== 'string') return String(entry)

@@ -149,7 +149,9 @@ function addCatalogEntry(record: ItemCatalogEntry): void {
       ...common, kind: 'weapon', category: category as EquipmentCategory, proficiency: record.properties.proficiencySkill as SkillId,
       weaponType: record.properties.weaponType as 'melee' | 'firearm' | 'shot',
       proficiencyGroup: record.properties.proficiencyGroup as 'simple' | 'tactical' | 'heavy',
-      attackTypes: record.properties.attackTypes as ('melee' | 'thrown' | 'shot' | 'fire')[],
+      attackTypes: (record.properties.attackTypes as string[] | undefined)?.map((type) =>
+        type === 'ranged' ? 'shot' : type,
+      ) as ('melee' | 'thrown' | 'shot' | 'fire')[] | undefined,
       grip: record.properties.grip as 'light' | 'one-handed' | 'two-handed', agile: record.properties.agile === true,
       damage, secondaryDamage: '', critical: critical.critical, multiplier: critical.multiplier,
       damageType: record.properties.damageType as 'ballistic' | 'cutting' | 'electricity' | 'fire' | 'cold' | 'impact' | 'mental' | 'paranormal' | 'piercing' | 'chemical',

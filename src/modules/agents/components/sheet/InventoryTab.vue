@@ -154,7 +154,7 @@ function addCatalogEntry(record: ItemCatalogEntry): void {
       ) as ('melee' | 'thrown' | 'shot' | 'fire')[] | undefined,
       grip: record.properties.grip as 'light' | 'one-handed' | 'two-handed', agile: record.properties.agile === true,
       damage, secondaryDamage: '', critical: critical.critical, multiplier: critical.multiplier,
-      damageType: record.properties.damageType as 'ballistic' | 'cutting' | 'electricity' | 'fire' | 'cold' | 'impact' | 'mental' | 'paranormal' | 'piercing' | 'chemical',
+      damageType: (record.properties.damageType === 'cut' ? 'cutting' : record.properties.damageType) as 'ballistic' | 'cutting' | 'electricity' | 'fire' | 'cold' | 'impact' | 'mental' | 'paranormal' | 'piercing' | 'chemical',
       range: record.properties.range as 'melee' | 'short' | 'medium' | 'long' | 'extreme', modifications: [],
       catalogProperties: { ...structuredClone(record.properties), ...(damageByHandling ? { damageByHandling } : {}) },
     }
